@@ -33,7 +33,7 @@ Internal-хуки `useEditControl`, `useRenderContainer`, `useRenderContainerIte
 
 ## @evergis/uilib-gl
 
-Контролы и ввод: `AutoComplete`, `Checkbox`, `ColorPicker`, `DatePicker`, `Dropdown`, `DropdownField`, `Input`, `NumberInput`, `NumberRangeSlider`, `Radio`, `RadioGroup`, `RangeNumberInput`, `Slider`, `Switch`, `Textarea`, `TreeDropdown`, `TreeId`, `TreeItemProps`, `MultiSelectContainer`, `ComplexOptionText`, `PartialLoadData`, `useAsyncAutocomplete`.
+Контролы и ввод: `AutoComplete`, `Checkbox`, `ColorPicker`, `DatePicker`, `Dropdown`, `DropdownField`, `Input`, `NumberInput`, `NumberSlider`, `NumberRangeSlider`, `Radio`, `RadioGroup`, `RangeNumberInput`, `Slider`, `SliderHandleShape`, `SliderTrackView`, `Switch`, `Textarea`, `TreeDropdown`, `TreeId`, `TreeItemProps`, `MultiSelectContainer`, `ComplexOptionText`, `PartialLoadData`, `useAsyncAutocomplete`.
 
 Кнопки и действия: `ActionsGroup`, `FlatButton`, `IconButton`, `IIconButtonProps`, `IconButtonVariant`, `IconButtonSize`, `IconButtonShape`, `IconButtonButton`, `IconButtonInnerChild`, `IconToggle`, `IconToggleButton`, `RaisedButton`, `Menu`, `Popover`, `Popup`.
 
@@ -45,7 +45,7 @@ Internal-хуки `useEditControl`, `useRenderContainer`, `useRenderContainerIte
 
 ## @evergis/charts
 
-`BarChart`, `BarChartData`, `BarChartMarker`, `BarChartMarshalledGroup`, `BarChartMergedData`, `LineChart`, `LineChartProps`, `PieChart`, `PieChartData`, `barChartClassNames`, `lineChartClassNames`
+`BarChart`, `BarChartProps`, `BarChartColors`, `BarChartData`, `BarChartMarker`, `BarChartMarshalledGroup`, `BarChartMergedData`, `HorizontalBarChart`, `HorizontalBarChartProps`, `LineChart`, `LineChartData`, `LineChartProps`, `PieChart`, `PieChartData`, `barChartClassNames`, `horizontalBarChartClassNames`, `lineChartClassNames`
 
 ## @evergis/color
 

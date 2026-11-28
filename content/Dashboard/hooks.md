@@ -222,6 +222,7 @@ return (
 | `defaultColor` | `string` | Цвет по умолчанию |
 | `markers` | `BarChartMarker[] \| string` | Маркеры |
 | `showMarkers` | `number` | Шаг показа маркеров |
+| `decorateLegacySeries` | `boolean?` | По умолчанию `true`. В режиме серий `Chart` передаёт `false`, чтобы сохранить разрывы линий и заливку областей, рассчитанную для накопления |
 
 **Возвращает:** `[customize, onChange]` — `customize` — функция кастомизации для передачи в чарт; `onChange(range)` — перерисовывает линию и заливку по выбранному диапазону (в процентах ширины)
 
@@ -281,8 +282,9 @@ return (
 |---|---|
 | `element` | `ConfigContainerChild` — конфиг чарт-элемента |
 | `type` | `WidgetType` |
+| `seriesMode` | `boolean?` — сохраняет порядок категорий из источника и отключает сворачивание хвоста в «Другое» |
 
-**Возвращает:** `{ data: ChartDataProps[], loading: boolean }`
+**Возвращает** `{ data, loading, relatedSeries }`. `data` имеет тип `ChartDataProps[]`, `loading` — `boolean`. `relatedSeries` содержит по одной записи `{ config, layerInfo, items }` на каждую ось значений в порядке `relatedDataSources`, включая пустые серии. При построении по атрибутам объекта этот массив пуст.
 
 `ChartDataProps`: `{ items, layerInfo, attributeName, attributeUnits, dataSourceName, color, axisSide }`
 
@@ -290,8 +292,12 @@ return (
 
 Конфиг источника оси ищется через **useConfigDataSources** — поэтому график в модалке работает и с источником из `config.modals[].dataSources`.
 
+При `loading: true` хук сохраняет предыдущее значение `data`. Когда все источники осей вернули массивы `features`, пустой результат очищает прежние данные. График и легенда строят общую шкалу категорий по `relatedSeries` через [[utils#buildChartSeriesModel|buildChartSeriesModel]].
+
 ```ts
-const { data, loading } = useChartData({ element: chartElement, type });
+const axes = getChartAxes(chartElement) ?? [];
+const seriesMode = usesChartSeries(chartElement?.options, axes.length);
+const { data, loading, relatedSeries } = useChartData({ element: chartElement, type, seriesMode });
 ```
 
 ---
@@ -873,7 +879,7 @@ if (checkIfEmpty(item.options?.hideIfEmptyDataSource)) return null;
 
 **Назначение:** Измеряет фактические ширину и высоту DOM-элемента (`ResizeObserver`, content-box) и обновляет их на любой ресайз. Нужен «резиновым» графикам: d3 требует пиксельные числа, а не CSS `100%`, а для вписывания (`fill`) — обе оси сразу. См. [[containers#Как работает fill|`fill` контейнера Chart]].
 
-**Параметры:** `enabled: boolean` — `false` полностью отключает наблюдение (обычные, не-fill графики не измеряются и не вызывают лишних ре-рендеров)
+**Параметры** — `enabled: boolean` включает наблюдение, `childSelector?: string` выбирает потомка внутри `ref`. Без селектора измеряется сам элемент. Горизонтальная диаграмма передаёт селектор шкалы X, чтобы выбрать компактный вид подписей по её фактической ширине.
 
 **Возвращает:** `[ref: RefObject<HTMLDivElement>, box: ResizeBox]`, где `ResizeBox` — `{ width?: number, height?: number }`; пустой объект, пока элемент не измерен (ссылка на пустой бокс стабильна)
 
@@ -1174,12 +1180,22 @@ const runtime = useWidgetActions(type);
 
 **Назначение:** Один обработчик для сегмента графика и соответствующей записи легенды, с Actions либо прежней фильтрацией.
 
-**Параметры:** `type: WidgetType`, `chart: ConfigContainerChild`, `items: FilterItem[]`.
+**Параметры** — `type: WidgetType`, `chart: ConfigContainerChild`, `items: FilterItem[]`, `options?: ChartActionOptions`. С `surface: "category"` имя фильтра передаёт вызывающий хук через `options.filterName`. Для сегментов и записей легенды имя берётся из `relatedDataSources`.
 
-**Возвращает:** результат **useWidgetFilters** плюс `clickable`, `onItemClick(item)`. `chart.actions ?? ChartActionsContext.actions` выбирает привязку; пустой массив у элемента отключает наследование. `line` и `syntheticOther` не запускают действия. `rawName` используется для фильтра, `displayName` — для отображаемой подписи события.
+**Возвращает** результат **useWidgetFilters** и поля `hasActions`, `clickable`, `onItemClick(item)`. Привязку задаёт `chart.actions ?? ChartActionsContext.actions`. Пустой массив у элемента отключает наследование. У `line` клики обрабатываются только с `surface: "category"`. Обработчик пропускает `syntheticOther`, передаёт исходное имя в фильтр и отображаемую подпись в `displayName` события.
 
 ```ts
 const { clickable, onItemClick } = useChartActions(type, chart, items);
+```
+
+### useChartCategoryActions (internal)
+
+Обрабатывает клик по категории для `horizontalBar`, многосерийных `bar` и `line`, а также для `lineStacked`. Принимает `type: WidgetType`, `chart: ConfigContainerChild` и `model: ChartSeriesModel | null`. По индексу категории находит исходную запись для действия или фильтра. Правила выбора записи описаны в [[actions#Поверхности клика и совместимость|Actions]].
+
+Возвращает `clickable`, `onCategoryClick`, `hasAnyFilter` и `isFiltered`. Когда у категорий нет доступного действия или фильтра, `onCategoryClick` равен `undefined`.
+
+```ts
+const { onCategoryClick } = useChartCategoryActions(type, chart, model);
 ```
 
 ### useWidgetModals

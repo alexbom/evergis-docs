@@ -70,7 +70,7 @@ Slot-id обязателен у каждого элемента — без не�
 
 ## Дискриминированный union `DashboardChild`
 
-`DashboardChild` — union из 53 ветвей: 16 `Element<Name>Config` и 37 `<Name>ContainerConfig` (у `Divider` ветвь — `DividerContainerElementConfig`: имя `DividerContainerConfig` занято типом корневого `config`, из которого `Divider` читает цвет). Каждая ветвь сужена литералом:
+`DashboardChild` — union из 54 ветвей: 16 `Element<Name>Config` и 38 `<Name>ContainerConfig` (у `Divider` ветвь — `DividerContainerElementConfig`: имя `DividerContainerConfig` занято типом корневого `config`, из которого `Divider` читает цвет). Каждая ветвь сужена литералом:
 
 - **элементы** — поле `type` (`"button"`, `"camera"`, `"chart"`, ...);
 - **контейнеры** — поле `templateName` (`"AddFeature"`, `"Attachment"`, `"Chart"`, ...).
@@ -200,7 +200,7 @@ const child: StrictConfigContainerChild = {
 |---|---|---|
 | `ElementButton` | `"button"` | [[options#ConfigButtonOptions\|ConfigButtonOptions]] (`variant`, `bgColor`, `fontColor`, `primary`, `secondary`, `error`, `violet`, `size`, `shape`, `iconRight`, `iconTop`, `disabled`) + `icon`, `radius`, `title`, `noMargin`, `withDivider`, `width` |
 | `ElementCamera` | `"camera"` | `expandable`, `expanded` |
-| `ElementChart` | `"chart"` | `markers`, `showLabels`, `showMarkers`, `showTotal`, `totalWord`, `totalAttribute`, `expandable`, `expanded`, `chartType`, `relatedDataSources`, `defaultColor`, `dotSnapping`, `height`, `radius`, `padding`, `fontColor`, `angle`, `barWidth`, `cornerRadius`, `shownItems`, `otherItems`, `axis`, `width` |
+| `ElementChart` | `"chart"` | `markers`, `showLabels`, `showMarkers`, `showTotal`, `totalWord`, `totalAttribute`, `expandable`, `expanded`, `chartType`, `barLayout`, `lineStacked`, `relatedDataSources`, `defaultColor`, `dotSnapping`, `height`, `radius`, `padding`, `fontColor`, `angle`, `barWidth`, `cornerRadius`, `shownItems`, `otherItems`, `axis`, `width` |
 | `ElementChips` | `"tags"` | `separator`, `bgColor`, `fontColor`, `fontSize`, `colorAttribute`, `variants` |
 | `ElementControl` | `"control"` | `relatedDataSource`, `label`, `width`, `control`, `placeholder` |
 | `ElementIcon` | `"icon"` | `fontSize`, `fontColor` |
@@ -281,7 +281,7 @@ export type ContainerTemplateToProps = {
   [ContainerTemplate.AddFeature]: AddFeatureContainerProps;
   [ContainerTemplate.Attachment]: AttachmentContainerProps;
   [ContainerTemplate.Chart]: ChartContainerProps;
-  // ... все 39 ключей
+  // ... все 40 ключей
 };
 
 export type ContainerComponentRegistry = {
@@ -407,7 +407,8 @@ interface BgImageLayerProps {
 
 | Файл | Содержимое |
 |---|---|
-| `containers/ChartContainer/types.ts` | `ChartProps`, `ChartDataProps` (`BarChartData[]`, `PieChartData[]`, `FilterItem[]`, `axisSide` — сторона шкалы серии) |
+| `containers/ChartContainer/types.ts` | `ChartProps`, `ChartDataProps` (данные и сторона шкалы), `UseChartDataProps` (`element`, `type`, `seriesMode?`) |
+| `utils/chartSeriesTypes.ts` | `ChartSeriesInput` — конфиг, метаданные слоя и записи одной оси. `ChartSeriesModel` объединяет `ChartCategory[]` (ключи и исходные записи) и `ChartSeries[]` (имя, цвет, сторона оси, значения по категориям). См. [[utils#buildChartSeriesModel\|buildChartSeriesModel]] |
 | `containers/DataSourceInnerContainer/types.ts` | `InnerContainerProps` — `ContainerProps + feature?: FeatureDc` |
 | `containers/FiltersContainer/types.ts` | `FilterOption` (`text`, `value`, `min`, `max`, `icon?` — сырое значение атрибута-иконки: имя иконки, адрес или идентификатор ресурса), `WidgetFilterProps` (`type`, `filter`, `config`) |
 | `containers/FiltersContainer/constants.ts` | константы для рендера фильтров |
@@ -430,7 +431,7 @@ interface BgImageLayerProps {
 | `src/contexts/FillContext/index.ts` | `FillContextValue` (`fill`, `fitHeight`) — контекст вписывания графика; `ChartContainer` кладёт в него `options.fill`, `Chart` читает через `useContext` (опции контейнера до элемента `chart` иначе не доходят) |
 | `src/contexts/ChartPlotContext/index.ts` | `ChartPlotInsets` (`left`, `right`, `width`) и `ChartPlotContextValue` (`reportPlotInsets`) — обратный канал: `Chart` после отрисовки d3 сообщает `ChartContainer`, где лежит поле графика, и тот выравнивает по нему подпись оси X и легенду |
 | `hooks/useChartAxisTitles.ts` | `ChartAxisTitle` (`title`, `color?`) — подпись оси одной стороны; `color` задан, только если на стороне одна серия |
-| `components/Chart/types.ts` | `ChartContainerProps` обёртки графика (`width`, `height`, `loading`) |
+| `components/Chart/types.ts` | `ChartContainerProps` — размеры, состояние загрузки, стиль и события обёртки. `ChartViewProps` объединяет пропсы графика с результатами хуков раскладки и представления. `MultiBarModel` хранит данные столбцов, цвета и итоги по категориям |
 | `components/ContainerBackground/types.ts` | `ContainerBackgroundProps` — `Pick<ContainerProps, "elementConfig" \| "renderElement">` |
 | `components/DataSourceError/types.ts` | `DataSourceErrorProps` — `name` плюс `Pick<WrapperRootProps, "id" \| "data-id" \| "data-templatename" \| "style">`: заглушка несёт идентификаторы корня контейнера |
 | `components/ContainerBackground/styled.ts` | `BgImageHostProps` (`$hasBgImage`, `$innerPadding`), слой `ContainerBackgroundLayer`, миксин `bgImageHostMixin` |
@@ -616,6 +617,7 @@ interface ConfigCapabilities {
   dataSourcesList?: boolean;                // секция «Источники данных» в панели проекта
   toolsList?: boolean;                      // секция «Инструменты» в панели проекта
   layerMenu?: Record<string, boolean>;      // пункты меню слоя
+  groupMenu?: Record<string, boolean>;      // меню группы и кнопка создания группы
   projectMenu?: Record<string, boolean>;    // пункты меню проекта
   selectionMenu?: Record<string, boolean>;  // способы геометрической выборки
 }
@@ -739,7 +741,7 @@ type FileExtensions = `.${string}` | `.${string},${string}`;
 
 | Список | Тип | Значения | Что описывает |
 |---|---|---|---|
-| `CHART_TYPES` | `ChartType` | `bar`, `line`, `pie`, `stack` | Тип диаграммы |
+| `CHART_TYPES` | `ChartType` | `bar`, `line`, `pie`, `stack`, `horizontalBar` | Тип диаграммы |
 | `ALIGNMENTS` | `Alignment` | `left`, `center`, `right` | Выравнивание текста и блоков |
 | `TILE_ALIGNMENTS` | `TileAlignment` | `left`, `center`, `right`, `stretch` | Выравнивание плиток `DataSource` + `RoundedBackground`: `stretch` растягивает плитки строки на всю ширину |
 | `ALIGN_ITEMS` | `AlignItems` | `flex-start`, `center`, `flex-end`, `stretch`, `baseline` | CSS `align-items` детей контейнера |
@@ -769,6 +771,7 @@ type FileExtensions = `.${string}` | `.${string},${string}`;
 | `LayerExtentQuery` | `conditions?: string[]`, `parameters?: Record<string, unknown>` — условия и параметры слоя для `zoomTo` |
 | `GetLayerExtentQuery` | `(layerName: string) => LayerExtentQuery`; читается в момент шага |
 | `ActionErrorData` | `message: string`, `status?: string` — ошибка шага в его `onError` (`$event.error`) |
+| `ChartActionOptions` | `surface?: "category"`, `filterName?: string` — параметры обработки клика по категории для [[hooks#useChartActions (internal)\|useChartActions]] |
 | `TabTarget` | Владелец вкладки: `{ kind: "modal"; modalId }` \| `{ kind: "widget" }` |
 | `TabTargets` | `getSelectedTabId(tabId)` — выбор у владельца вкладки; `selectTab(tabId)` — выбрать, `false`, если вкладка нигде не объявлена |
 | `ConfigActionDefinition` | Обязательные `id`, `type`, `options`; необязательные `event`, `callback`, `onError` |

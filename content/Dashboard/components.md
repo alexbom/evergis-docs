@@ -55,7 +55,7 @@
 
 ## Chart
 
-**Назначение:** Основной компонент для отображения чартов: bar, line, pie, stack. Оркестрирует внутренние `BarChartView`, `LineChartView`, `PieChartView`, `StackChartView`; раскладка вынесена в `useChartLayout`, форматирование и взаимодействие — в `useChartPresentation`. Поддерживает фильтрацию и [[actions|Actions]] по клику, тултипы, маркеры и легенду.
+**Chart** отображает диаграмму по `options.chartType`. `useChartLayout` выбирает режим серий и рассчитывает размеры, `useChartPresentation` готовит подписи, маркеры и подсказки. Доступные действия по клику зависят от вида диаграммы. См. [[actions#Поверхности клика и совместимость|Actions]].
 
 **Props (`ChartProps`):**
 | Prop | Тип |
@@ -67,9 +67,9 @@
 | `renderElement` | `RenderElementFunction` |
 | `style` | `CSSProperties?` — стиль существующего корня графика: `ChartWrapper` вне fill, `ChartFillMeasure` при fill |
 
-**Зависимости внутренних хуков:** [[hooks|хуки]] `useChartData`, `useChartChange`, `useChartAxisTitles`, `useChartAxisTickFormat`, `useWidgetContext`, `useGlobalContext`, `useResizeBox` (в fill-режиме — ячейка; при вертикальных подписях осей — тело между ними). `useChartActions` объединяет Actions и прежнюю фильтрацию; событие сохраняет исходное имя и запись независимо от форматированной подписи.
+**Зависимости внутренних хуков:** [[hooks|хуки]] `useChartData`, `useChartChange`, `useChartAxisTitles`, `useChartAxisTickFormat`, `useWidgetContext`, `useGlobalContext`, `useResizeBox` (в fill-режиме — ячейка; при вертикальных подписях осей — тело между ними). Для сегмента используется `useChartActions`, для категории в режиме серий — `useChartCategoryActions`. Оба сохраняют исходное имя и запись независимо от форматированной подписи.
 
-**Режим `fill`:** читается из контекста `FillContext`, который выставляет `ChartContainer` (опции контейнера до элемента `chart` не доходят). При `fill` тело графика оборачивается в измеряемый `ChartFillMeasure`, а размеры берутся из `useResizeBox`, а не из `options.width`/`options.height`. Подробно — [[containers#Как работает fill|ChartContainer]].
+**Режим `fill`:** читается из контекста `FillContext`, который выставляет `ChartContainer`. При `fill` обёртка `ChartFillMeasure` измеряет ячейку через `useResizeBox`. У `horizontalBar` она также измеряет доступную высоту при заданной высоте контейнера вне `fill`. Подробно — [[containers#Как работает fill|ChartContainer]].
 
 **Подписи осей (`line`):** компонент рисует подписи осей Y вокруг тела графика — вертикально по бокам (`axis.titlePosition: "side"`) либо строкой над телом (`"top"`). Разметка подписей — внутренние компоненты `AxisTitlesTop` и `AxisTitleSideSlot` (`components/Chart/components/AxisTitles.tsx`). Ширина вертикальной подписи зависит от числа строк текста, поэтому тело между подписями (`LineChartBody`) измеряется `useResizeBox`, а не вычисляется. Высота строки горизонтальных подписей известна заранее и вычитается из тела только в fill-режиме (вне fill обёртка честно растёт на эту строку). См. [[elements#Оси линейного графика|ElementChart]].
 
@@ -79,11 +79,13 @@
 
 **Поля SVG (`bar`):** при видимых значениях шкалы (`showLabels`) сверху и снизу резервируется тот же выступ (`Y_AXIS_LABEL_OVERHANG`). Барчарт обёрнут в `BarChartContainer` с `overflow-x: hidden` — из-за него и по вертикали содержимое не `visible`, и без резерва крайние деления (например, «0» внизу) срезались наполовину даже вне fill. Поле добавляется только внутри SVG, внешние размеры обёрток не меняются.
 
-**Типы чартов** (через `options.chartType`):
-- `bar` (default) — StyledBarChart из `@evergis/charts`
-- `line` — LineChart из `@evergis/charts`
+**Виды диаграмм**
+
+- `bar` — `BarChartView` для одного ряда данных. При двух и более осях значений `MultiBarChartView` рисует столбцы рядом (`grouped`) или стопкой (`stacked`).
+- `line` — `LineChartView`. Обычные линии сохраняют пропуски между категориями в режиме серий. При `lineStacked: true` области показывают накопление по общей левой шкале.
 - `pie` — PieChart из `@evergis/charts`
-- `stack` — StackBar (кастомный)
+- `stack` — `StackBar`, одна полоса с долями.
+- `horizontalBar` — `HorizontalBarChartView`, отдельная строка сегментов на категорию. Шкала X остаётся видимой при прокрутке строк.
 
 ### ChartWrapper
 
@@ -105,9 +107,10 @@
 | `column` | `boolean?` — записи столбиком (`true`) или в ряд (`false`); не задано — раскладку выбирает контейнер |
 | `fontSize` | `string \| number` |
 | `type` | `WidgetType` |
+| `seriesOnly` | `boolean?` — показать все серии в порядке источников без обрезки по `shownItems` или `otherItems` |
 | `style` | `CSSProperties?` — стиль корневого `Flex` легенды |
 
-**Клики:** использует [[hooks#useChartActions (internal)|useChartActions]] того же `chartElement`, что и сегменты графика. Один сегмент и его запись легенды имеют один источник цепочки. `rawName` сохраняет ключ фильтра при форматировании подписи; `syntheticOther` не кликабелен. Легенда `line` остаётся без новых Actions. Собственное поле `actions` элемента `legend` не создаёт отдельной привязки: исполняются действия связанного графика.
+Запись легенды категорий вызывает [[hooks#useChartActions (internal)|useChartActions]] связанного элемента `chart`. `rawName` сохраняет ключ фильтра при форматировании подписи. Синтетическая запись «Другое» и легенда обычной линии пропускают клик. При `seriesOnly` легенда показывает имена и цвета всех серий, без фильтрации и кнопки раскрытия. Клик по такой легенде не всплывает к контейнеру.
 
 ---
 

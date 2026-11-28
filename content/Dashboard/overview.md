@@ -14,7 +14,8 @@ Dashboard — конфигурационный UI-компонент из пак
 - **Управление слоями** — управление видимостью и параметрами карт-слоёв через `DashboardLayerPayload`
 - **Real-time через WebSocket** — `autoSyncLayer` (свой слой источника) и `autoSyncLayers` (чужие слои — у источников query / python и у источников со слоем) на `ConfigDataSource` подписываются на `FeatureLayerUpdated` и автоматически обновляют данные
 - **Раскладка на CSS-сетке** — `ContainersGroup` с `options.grid` строит сетку «строки → ячейки» с долями в `fr` и неограниченной вложенностью; `options.editMode` включает правку раскладки мышью (ресайз границ, объединение, деление, перестановка ячеек), результат уходит хосту через `onContainerChange`
-- **Разнообразные контейнеры** — 39 шаблонов реестра (включая Pages): Chart, Filters, DataSource, Edit*, ControlsGroup, Tabs, Layers, Slideshow, Task, ExportPdf, Attachment, StructuredData, GridRow и др.
+- **Разнообразные контейнеры** — 40 зарегистрированных шаблонов, включая `Chart`, `Filters`, `Vote`, `Timer` и `StructuredData`. Полный список — в [[containers|справочнике контейнеров]].
+- **Графики с несколькими сериями** — [[elements#ElementChart|элемент chart]] совмещает значения по категориям, рисует столбцы группами или стопками, горизонтальные строки и линии с накоплением.
 - **Разнообразные элементы** — 16 типов: Chart, Chips, Control, Image, Link, Icon, Modal, Tooltip, Markdown, Slideshow, Svg, Legend, Camera, Button, Uploader, Table
 - **Структурированные данные** — контейнер `StructuredData` даёт редактируемую таблицу со схемой прямо в конфиге; результат правки уходит потребителям `FeatureCollection`-фильтром, а стандартное сохранение можно заменить цепочкой [[actions|Actions]] (`event: "save"`)
 - **Несколько типов шапок** — Dashboard Default и 3 типа FeatureCard (Default, Background, Slideshow)

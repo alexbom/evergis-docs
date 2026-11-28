@@ -142,15 +142,17 @@ interface ConfigOptions
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `chartType` | `"bar" \| "line" \| "pie" \| "stack"` | Тип диаграммы |
-| `chartId` | `string` | ⚠️ entity-ref на `ChartContainer` ребёнка по id (см. `[[types#Branded types\|ChartId]]`) |
+| `chartType` | `"bar" \| "line" \| "pie" \| "stack" \| "horizontalBar"` | Тип диаграммы. `horizontalBar` строит горизонтальную стопку для каждой категории |
+| `barLayout` | `"grouped" \| "stacked"` | Расположение серий вертикального `bar`. По умолчанию рядом, при `"stacked"` — стопкой |
+| `lineStacked` | `boolean` | Накопление серий и заливка областей для `line`. По умолчанию выключено |
+| `chartId` | `string` | В легенде указывает на `id` элемента диаграммы среди потомков текущего контейнера. Для слота `Chart` задайте `"chart"`. См. [[elements#ElementLegend\|ElementLegend]] |
 | `markers` | `BarChartMarker[] \| string` | Маркеры на BarChart |
 | `showLabels` | `boolean` | Показывать подписи столбцов |
 | `showMarkers` | `number` | Сколько маркеров показать |
-| `showTotal` | `boolean` | Показывать итог |
+| `showTotal` | `boolean` | Показывать итог. У `horizontalBar` управляет видимостью суммы справа от строки |
 | `totalWord` | `string` | Слово для итога (например, «Всего») |
 | `totalAttribute` | `string` | Имя атрибута для подсчёта итога |
-| `dotSnapping` | `boolean` | Привязка точек LineChart к ближайшему значению |
+| `dotSnapping` | `boolean` | Привязка к ближайшей точке обычной линии. При нескольких сериях или `lineStacked: true` с осью значений привязка к категории X включена всегда |
 | `drawMinMax` | `boolean` | Рисовать min/max-маркеры |
 | `angle` | `number` | Угол поворота подписей оси (BarChart) |
 | `axis` | `ConfigChartAxisOptions` | Оси линейного графика: `titlePosition` (`"side"` \| `"top"` — общий режим подписей осей Y) и `x` (`title`, `align` — подпись оси X). Настройки конкретной оси — в `relatedDataSources[].axis`. Работает только у `line`: подписи осей Y рисует элемент `chart`, строку подписи оси X — `ChartContainer`; у других типов `axis` игнорируется |
@@ -262,7 +264,7 @@ interface ConfigOptions
 | `hideEmpty` | `boolean` | Скрывать пустые элементы |
 | `limit` | `number` | Лимит на количество элементов |
 
-**Используется в:** `ElementChart` (`shownItems`, `otherItems` — сколько категорий показать на графике и сколько свернуть в «Другое»), `AttachmentContainer`, `ChartContainer` (`hideEmpty`), `DataSourceContainer` (`shownItems`, `otherItems`), `DataSourceProgressContainer` (`shownItems`, `otherItems`), `EditAttachmentContainer`, `FilterChild` (`shownItems` — у `checkbox`), `OneColumnContainer` (`hideEmpty`), `RoundedBackgroundContainer` (`hideEmpty`), `TwoColumnContainer` (`hideEmpty`), `ElementTable` (`sort`).
+**Используется в:** `ElementChart` (`shownItems` ограничивает легенду категорий, `otherItems` сворачивает хвост исходных данных в «Другое». В режиме серий сохраняются все категории и все записи легенды), `AttachmentContainer`, `ChartContainer` (`hideEmpty`), `DataSourceContainer` (`shownItems`, `otherItems`), `DataSourceProgressContainer` (`shownItems`, `otherItems`), `EditAttachmentContainer`, `FilterChild` (`shownItems` — у `checkbox`), `OneColumnContainer` (`hideEmpty`), `RoundedBackgroundContainer` (`hideEmpty`), `TwoColumnContainer` (`hideEmpty`), `ElementTable` (`sort`).
 
 ---
 

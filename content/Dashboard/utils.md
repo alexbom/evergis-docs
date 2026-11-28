@@ -186,15 +186,35 @@ Resolves контейнер из реестра — через `getContainerComp
 
 ### getDataFromRelatedFeatures
 
-`({ t, config, filters, relatedConfig, dataSource, layerInfo }) => FilterItem[] | null`
+`({ t, config, filters, relatedConfig, dataSource, layerInfo, preserveCategoryOrder? }) => FilterItem[] | null`
 
 Формирует данные для чарта из features датасорса. Сортировка (`orderByValue` / `orderByTitle`), обрезка по `otherItems` с элементом «Другое» (сумма хвоста), форматирование подписей через `formatAttributeValue`. Палитра растягивается под число элементов только у источника с осью (`axis` / `chartAxis`, см. **resolveAxis**); цвет из `attributeColor` строки приоритетнее палитры.
+
+При `preserveCategoryOrder: true` строки остаются в порядке источника. `orderByValue`, `orderByTitle` и `otherItems` пропускаются. Так [[hooks#useChartData|useChartData]] передаёт все исходные категории для совмещения серий.
 
 Границы элемента `min` / `max` берутся из строки по `attributeMin` / `attributeMax` фильтра `relatedConfig.filterName` — каждая независимо. Фильтр указан, но в `filters` его нет → пустой массив.
 
 Каждая запись содержит `rawName` и `eventData`: исходный `feature`, `index`, стабильный `recordId` (`feature.id` → `properties.gid` → JSON свойств), `dataSourceName`, `series`, `rawName`, `rawValue`. Форматирование `name` не меняет ключ фильтра. Суммарный хвост «Другое» имеет `syntheticOther: true`; обычная запись с такой подписью сохраняет обработчик [[actions|Actions]].
 
 ---
+
+### usesChartSeries
+
+`(options: ConfigOptions | undefined, seriesCount: number) => boolean`
+
+Включает общую модель категорий для `horizontalBar` и `line` с `lineStacked: true` при наличии хотя бы одной оси значений. Для обычных `line` и `bar` нужны две такие оси. Считаются записи конфигурации, даже если источник ещё загружается. Пример вызова приведён в [[hooks#useChartData|useChartData]].
+
+### buildChartSeriesModel
+
+`(input: readonly ChartSeriesInput[], defaultColor: string) => ChartSeriesModel`
+
+Обе утилиты находятся в `utils/chartSeriesModel.ts`. `buildChartSeriesModel` объединяет категории по `rawName` (при его отсутствии — по строковому `name`) в порядке первого появления. Для повторного ключа внутри серии берётся первая запись. Синтетическое «Другое» пропускается.
+
+`categories` хранит ключ, подпись и записи по сериям. В `series` значения выровнены по индексам категорий. Числа и конечные числовые строки становятся числами, а пропуск, пустая строка или нечисловое значение дают `null`. Имя серии берётся из `alias` или `attributeName`, цвет — из настроек оси или `defaultColor`.
+
+```ts
+const model = buildChartSeriesModel(relatedSeries, theme.palette.primary);
+```
 
 ### getDataSource
 
@@ -724,7 +744,7 @@ const content = formatElementValue({ t, value, elementConfig, attributes, wrap: 
 
 `(layerName: string) => ConfigLayer`
 
-Создаёт `ConfigLayer` с дефолтными значениями: `opacity: 1`, `isVisible: true`, `selectable: false`, `filterZoomTo: false`.
+Создаёт видимый слой с включённой выборкой объектов (`isVisible: true`, `selectable: true`), полной непрозрачностью (`opacity: 1`) и выключенным приближением при фильтрации (`filterZoomTo: false`).
 
 ---
 

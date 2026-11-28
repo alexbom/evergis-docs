@@ -16,7 +16,7 @@
   "dataSources": [{ "name": "buildings", "layerName": "buildings_layer" }],
   "filters": [{ "name": "floors", "defaultValue": [], "valueType": "array" }],
   "layers": [{ "name": "buildings_layer", "isVisible": true }],
-  "children": [...]
+  "children": []
 }
 ```
 
@@ -54,6 +54,7 @@
 | `dataSourcesList` | Секцию «Источники данных» в панели проекта. Данные по-прежнему загружаются |
 | `toolsList` | Секцию «Инструменты» в панели проекта |
 | `layerMenu` | Пункты меню слоя по имени |
+| `groupMenu` | Пункты меню группы. `AddGroup` также управляет кнопкой создания группы в шапке раздела |
 | `projectMenu` | Пункты меню проекта (кнопка «гамбургер») по имени — оба блока меню. Опустевший верхний блок не выводится; заголовок с именем проекта остаётся всегда |
 | `selectionMenu` | Способы геометрической выборки по имени |
 
@@ -61,14 +62,15 @@
 
 | Секция | Допустимые имена | Источник |
 |---|---|---|
-| `layerMenu` | `SaveTempLayer`, `ZoomTo`, `ShowTable`, `Styling`, `Filter`, `OpenStats`, `LayerSettings`, `CopyFeatures`, `ImportData`, `ExportData`, `Configuration`, `EditLayer`, `Remove` | `LayerMenu` (`LayerList/components/LayerItem/types.ts`) |
-| `projectMenu` | верхний блок: `Catalog`, `Print`, `Upload`, `EmptyLayer`, `Eql`; нижний: `NewMap`, `SaveTempProject`, `OpenDevMode` | `AddMenu`, `ProjectMenu` (`MainPanel/types.ts`) |
+| `layerMenu` | `SaveTempLayer`, `ZoomTo`, `ShowTable`, `Styling`, `Filter`, `OpenStats`, `LayerSettings`, `CopyFeatures`, `BuildGraph`, `ImportData`, `ExportData`, `Configuration`, `EditLayer`, `MoveToGroup`, `Remove` | `LayerMenu` (`LayerList/components/LayerItem/types.ts`) |
+| `groupMenu` | `AddGroup`, `Rename`, `Ungroup`, `Remove` | `GroupMenu` (`GroupTree/components/GroupItem/types.ts`) |
+| `projectMenu` | верхний блок: `Catalog`, `Print`, `Upload`, `EmptyLayer`, `ExternalService`, `Eql`; нижний: `NewMap`, `SaveTempProject`, `OpenDevMode` | `AddMenu`, `ProjectMenu` (`MainPanel/types.ts`) |
 | `selectionMenu` | `Dynamic`, `Point`, `Line`, `Polygon`, `Zones` (зона доступности), `Route` | `GeometrySelectionTypes` (`slices/map/types.ts`) |
 
-**Конфигурация по умолчанию** — полный набор ключей со значением `true`. Ведёт себя так же, как отсутствие секции, и служит заготовкой: чтобы отключить функцию, замените её значение на `false`.
+**Значение поля `capabilities` по умолчанию** — полный набор ключей со значением `true`. Ведёт себя так же, как отсутствие секции, и служит заготовкой: чтобы отключить функцию, замените её значение на `false`.
 
 ```json
-"capabilities": {
+{
   "pagination": true,
   "pageEdit": true,
   "layersList": true,
@@ -83,10 +85,18 @@
     "OpenStats": true,
     "LayerSettings": true,
     "CopyFeatures": true,
+    "BuildGraph": true,
     "ImportData": true,
     "ExportData": true,
     "Configuration": true,
     "EditLayer": true,
+    "MoveToGroup": true,
+    "Remove": true
+  },
+  "groupMenu": {
+    "AddGroup": true,
+    "Rename": true,
+    "Ungroup": true,
     "Remove": true
   },
   "projectMenu": {
@@ -115,7 +125,7 @@
 }
 ```
 
-В `projectMenu` здесь также `ExternalService`, `Group`, `ProjectProperties`, `SaveAsNew` и `Share`: валидатор их принимает (это члены `AddMenu` и `ProjectMenu`), но сами пункты закомментированы в коде меню, поэтому значение пока ни на что не влияет.
+В `projectMenu` здесь также `Group`, `ProjectProperties`, `SaveAsNew` и `Share`: валидатор их принимает (это члены `AddMenu` и `ProjectMenu`), но сами пункты закомментированы в коде меню, поэтому значение пока ни на что не влияет.
 
 **Выборка.** Если текущий способ выборки отключён (стартовый `Dynamic`, после сброса или смены проекта), выборка переключается на первый доступный по порядку меню — со сбросом карточки, редактируемых слоёв и истории, как при ручном выборе (`useAllowedGeometrySelectionType`). Отключены все способы — инструмент выборки не выводится, режим остаётся стартовым. Без `Dynamic` переключатель «Редактировать слой» в меню слоя всегда неактивен: он работает только в динамической выборке.
 
@@ -530,7 +540,7 @@ interface ConfigLayer {
 - **Связи между узлами:**
   - `PageChild.options.tabId` → `id` вкладки в `TabsContainer` (тип `TabId`)
   - `ElementModal.options.modalId` → `id` модала в `config.modals[]` (тип `ModalId`)
-  - `ElementLegend.options.chartId` → `id` `ChartContainer` либо `id` дочернего элемента-чарта внутри него (тип `ChartId`)
+  - Легенда ищет элемент диаграммы по `options.chartId` среди потомков своего контейнера. В `Chart` это `id: "chart"` соседнего элемента. См. [[elements#ElementLegend|ElementLegend]].
   - `TitleContainer.options.downloadById` → `id` `ExportPdfContainer`
 - **Управление состоянием:** `expandedContainers: Record<string, boolean>`, `expandContainer(id)`, `selectedTabId`.
 - **Утилиты:** `getRootElementId(type)` строит `${type}-root` для PDF-экспорта.
@@ -952,7 +962,7 @@ const createContainerComponents = () =>
     [ContainerTemplate.Chart]: ChartContainer,
     [ContainerTemplate.DataSource]: DataSourceContainer,
     [ContainerTemplate.Filters]: FiltersContainer,
-    // ... всего 39 записей
+    // ... всего 40 шаблонов и резервная запись default
     default: ContainersGroupContainer, // если templateName не найден
   }) as const satisfies ContainerComponentRegistry;
 

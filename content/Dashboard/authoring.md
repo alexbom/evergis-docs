@@ -196,7 +196,7 @@
 
 | Поле | Ссылается на |
 |---|---|
-| `options.chartId` | `id` `ChartContainer` или slot-id дочернего чарта (`"chart"`) |
+| `options.chartId` | `id` элемента диаграммы в области поиска легенды. Внутри `Chart` укажите `"chart"` — слот соседнего элемента диаграммы |
 | `options.tabId` | `id` вкладки в `TabsContainer` |
 | `actions[].options.tabId` у `selectTab` | `id` вкладки в `TabsContainer` страницы или окна |
 | `options.modalId` | `id` модала в `config.modals[]` |

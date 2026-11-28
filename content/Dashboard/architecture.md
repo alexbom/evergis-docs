@@ -11,7 +11,7 @@ const createContainerComponents = () =>
     [ContainerTemplate.Chart]: ChartContainer,
     [ContainerTemplate.DataSource]: DataSourceContainer,
     [ContainerTemplate.Filters]: FiltersContainer,
-    // ...39 записей + default
+    // 40 шаблонов и резервная запись default
     default: ContainersGroupContainer,
   }) as const satisfies ContainerComponentRegistry;
 
@@ -39,7 +39,7 @@ export const elementComponents = {
 2. **Branded keyspaces** — `ChartId`, `ModalId`, `TabId`, `FilterName`, `LayerName`, `AttributeName`, `DataSourceName`, `ResourceId` в `branded.ts`. Защищают от перепутывания entity-id на этапе компиляции. См. [[types#Branded types|Branded types]].
 3. **Доменная группировка опций** — `ConfigOptions extends` 14 миксинов (`ConfigLayoutOptions`, `ConfigTypographyOptions`, `ConfigChartOptions`, `ConfigButtonOptions`, `ConfigControlsGroupOptions`, ...) плюс документирующий `ConfigEntityRefOptions`. См. [[options|Опции]].
 
-Discriminated union `DashboardChild` (16 вариантов элементов + 37 вариантов контейнеров; `Pages` и `ControlsGroup` в union не входят) и `DashboardHeaderConfig` (4 ветви шапок) позволяют TS сужать ветвь по полю `type` / `templateName` и валидировать `options`. Для авторинга новых конфигов есть строгие варианты `StrictConfigContainerChild` / `StrictDashboardChild`, у которых `id` обязателен (пропуск = ошибка компиляции). Детали — [[types#Дискриминированный union DashboardChild|Дискриминированный union]].
+Discriminated union `DashboardChild` (16 вариантов элементов + 38 вариантов контейнеров; `Pages` и `ControlsGroup` в union не входят) и `DashboardHeaderConfig` (4 ветви шапок) позволяют TS сужать ветвь по полю `type` / `templateName` и валидировать `options`. Для авторинга новых конфигов есть строгие варианты `StrictConfigContainerChild` / `StrictDashboardChild`, у которых `id` обязателен (пропуск = ошибка компиляции). Детали — [[types#Дискриминированный union DashboardChild|Дискриминированный union]].
 
 ## Иерархия компонентов
 
