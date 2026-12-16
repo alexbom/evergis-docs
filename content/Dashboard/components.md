@@ -67,7 +67,7 @@
 | `renderElement` | `RenderElementFunction` |
 | `style` | `CSSProperties?` — стиль существующего корня графика: `ChartWrapper` вне fill, `ChartFillMeasure` при fill |
 
-**Зависимости внутренних хуков:** [[hooks|хуки]] `useChartData`, `useChartChange`, `useChartAxisTitles`, `useChartAxisTickFormat`, `useWidgetContext`, `useGlobalContext`, `useResizeBox` (в fill-режиме — ячейка; при вертикальных подписях осей — тело между ними). Для сегмента используется `useChartActions`, для категории в режиме серий — `useChartCategoryActions`. Оба сохраняют исходное имя и запись независимо от форматированной подписи.
+**Зависимости внутренних хуков:** [[hooks|хуки]] `useChartData`, `useChartChange`, `useChartAxisTitles`, `useChartAxisTickFormat`, `useWidgetContext`, `useGlobalContext`, `useResizeBox` (в fill-режиме — ячейка; при вертикальных подписях осей — тело между ними). Для сегмента, пузыря или дня календаря используется `useChartActions`, для категории в режиме серий — `useChartCategoryActions`. Оба сохраняют исходное имя и запись независимо от форматированной подписи.
 
 **Режим `fill`:** читается из контекста `FillContext`, который выставляет `ChartContainer`. При `fill` обёртка `ChartFillMeasure` измеряет ячейку через `useResizeBox`. У `horizontalBar` она также измеряет доступную высоту при заданной высоте контейнера вне `fill`. Подробно — [[containers#Как работает fill|ChartContainer]].
 
@@ -86,6 +86,11 @@
 - `pie` — PieChart из `@evergis/charts`
 - `stack` — `StackBar`, одна полоса с долями.
 - `horizontalBar` — `HorizontalBarChartView`, отдельная строка сегментов на категорию. Шкала X остаётся видимой при прокрутке строк.
+- `radar` — `RadarChartView` строит контуры серий по общим категориям. Сектор и подпись луча выбирают одну категорию.
+- `bubble` — `BubbleChartView` рисует крупные пузыри первыми, чтобы мелкие оставались видны поверх них.
+- `calendar` — `CalendarChartView` раскладывает дни по неделям. Шаг сетки меняется от 12 до 24 пикселей.
+
+Примеры настройки см. в [[elements#Радар|описании радара]], [[elements#Пузырьковая диаграмма|пузырьковой диаграммы]] и [[elements#Календарь|календаря]].
 
 ### ChartWrapper
 
@@ -95,7 +100,7 @@
 
 ## ChartLegend
 
-**Назначение:** Список легенды для чарта с цветными маркерами и значениями.
+**Назначение:** Показывает категории, серии или диапазоны значений. У `bubble` выводит все категории и подпись площади из `bubble.sizeTitle` или `attributeName`.
 
 **Props:**
 | Prop | Тип |
@@ -107,10 +112,10 @@
 | `column` | `boolean?` — записи столбиком (`true`) или в ряд (`false`); не задано — раскладку выбирает контейнер |
 | `fontSize` | `string \| number` |
 | `type` | `WidgetType` |
-| `seriesOnly` | `boolean?` — показать все серии в порядке источников без обрезки по `shownItems` или `otherItems` |
+| `seriesOnly` | `boolean?` — показать все серии или диапазоны календаря без обработки кликов по записям |
 | `style` | `CSSProperties?` — стиль корневого `Flex` легенды |
 
-Запись легенды категорий вызывает [[hooks#useChartActions (internal)|useChartActions]] связанного элемента `chart`. `rawName` сохраняет ключ фильтра при форматировании подписи. Синтетическая запись «Другое» и легенда обычной линии пропускают клик. При `seriesOnly` легенда показывает имена и цвета всех серий, без фильтрации и кнопки раскрытия. Клик по такой легенде не всплывает к контейнеру.
+Запись легенды категорий вызывает [[hooks#useChartActions (internal)|useChartActions]] связанного элемента `chart`. `rawName` сохраняет ключ фильтра при форматировании подписи. Синтетическая запись «Другое» и легенда обычной линии пропускают клик. При `seriesOnly` легенда выводит все серии или диапазоны календаря без фильтрации и кнопки раскрытия. Клик по такой легенде не всплывает к контейнеру.
 
 ---
 

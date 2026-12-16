@@ -192,7 +192,7 @@
 
 ### ChartContainer
 
-**Назначение:** Контейнер для отображения графика с легендой и псевдонимом. Поддерживает Bar, Pie, Line и другие типы через дочерний элемент `chart`. Использует [[hooks|хук]] `useChartData`.
+**Назначение:** Контейнер для отображения графика с легендой и псевдонимом. Тип задаётся в `options.chartType` дочернего элемента `chart`. Примеры для [[elements#Радар|радара]], [[elements#Пузырьковая диаграмма|пузырьковой диаграммы]] и [[elements#Календарь|календаря]] используют тот же слот. Данные для контейнера готовит [[hooks#useChartData|useChartData]].
 
 **Типы:** `templateName = "Chart"` · `ChartContainerOptions` · `ChartContainerProps`. Дети — `ChartContainerChild`: `ChartAliasChild` (`id: "alias"`), `ChartChartChild` (`id: "chart"`, `type: "chart"`), `ChartLegendChild` (`id: "legend"`, `type: "legend"`, опции `ChartLegendChildOptions` = `ElementLegendOptions` + `center`), `ChartTitleChild` (`id: "title"`, `type: "text"`) и `ChartTitleIconChild` (`id: "titleIcon"`, `type: "icon"`) — два последних от ExpandableTitle. См. [[types#Контейнеры|сводную таблицу]].
 
@@ -210,7 +210,7 @@
 
 Плюс `ContainerBoxOptions` (`width`, `height`, `overflow`) — см. [[containers#Размерная модель обёртки (ContainerBoxOptions)|размерную модель]].
 
-`hideEmpty` скрывает контейнер после загрузки, когда нет записей. В режиме серий достаточно записей хотя бы в одной серии. Если у первого набора `items` отсутствует и ни одна серия не вернула записей, контейнер показывает `DataSourceError`.
+`hideEmpty` скрывает контейнер после загрузки, когда нет записей. В режиме серий достаточно записей хотя бы в одной серии. Если у первого набора `items` отсутствует и ни одна серия не вернула записей, контейнер показывает `DataSourceError`. У `radar` с настроенной серией и пустым результатом `[]` при выключенном `hideEmpty` выводится подсказка о допустимом числе категорий.
 
 #### Подпись оси X и легенда
 
@@ -1919,7 +1919,7 @@ children: [
 
 | Контейнер | Поверхность и контекст |
 |---|---|
-| `Chart` | Сегмент и запись легенды категорий у `pie`, `stack` и односерийного `bar`. В режиме серий клик по категории обрабатывают группа столбцов, строка `horizontalBar` или позиция X на линии. Привязку задаёт `chart.actions ?? container.actions`. Подробнее в [[actions#Поверхности клика и совместимость\|Actions]] |
+| `Chart` | Сегменты и записи легенды категорий, пузыри, дни календаря и категории серий, включая секторы и подписи радара. Привязку задаёт `chart.actions ?? container.actions`. См. [[actions#Поверхности клика и совместимость\|правила клика по диаграммам]] |
 | `DataSource`, `DataSourceProgress` | Конкретная запись `innerTemplateName`: `recordId`, `feature`, `index`, `dataSourceName` и атрибуты записи. Без Actions сохраняется фильтр по `filterName` |
 | `StructuredData` | Вся строка представления `table`, с `recordId`, feature и атрибутами схемы. Действия задаются контейнеру; при `options.editMode` отключены также у вложенных элементов строки |
 | `Progress`, `RoundedBackground` | Поверхность контейнера. Внутренний шаблон записи DataSource не дублирует Action хоста |

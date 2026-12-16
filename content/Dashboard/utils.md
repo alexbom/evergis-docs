@@ -188,13 +188,51 @@ Resolves контейнер из реестра — через `getContainerComp
 
 `({ t, config, filters, relatedConfig, dataSource, layerInfo, preserveCategoryOrder? }) => FilterItem[] | null`
 
-Формирует данные для чарта из features датасорса. Сортировка (`orderByValue` / `orderByTitle`), обрезка по `otherItems` с элементом «Другое» (сумма хвоста), форматирование подписей через `formatAttributeValue`. Палитра растягивается под число элементов только у источника с осью (`axis` / `chartAxis`, см. **resolveAxis**); цвет из `attributeColor` строки приоритетнее палитры.
+Формирует данные для чарта из features датасорса. Сортировка (`orderByValue` / `orderByTitle`), обрезка по `otherItems` с элементом «Другое» (сумма хвоста), форматирование подписей через `formatAttributeValue`. Для типов, кроме `bubble` и `calendar`, палитра растягивается под число элементов только у источника с осью (`axis` / `chartAxis`, см. **resolveAxis**); цвет из `attributeColor` строки приоритетнее палитры.
 
 При `preserveCategoryOrder: true` строки остаются в порядке источника. `orderByValue`, `orderByTitle` и `otherItems` пропускаются. Так [[hooks#useChartData|useChartData]] передаёт все исходные категории для совмещения серий.
 
+Для `bubble` и `calendar` сортировка и обрезка отключены независимо от `preserveCategoryOrder`. После подготовки строк вызывается **getBubbleItems** или **getCalendarItems**. Обе функции определяют цвет по `options.colors` или собственной палитре.
+
 Границы элемента `min` / `max` берутся из строки по `attributeMin` / `attributeMax` фильтра `relatedConfig.filterName` — каждая независимо. Фильтр указан, но в `filters` его нет → пустой массив.
 
-Каждая запись содержит `rawName` и `eventData`: исходный `feature`, `index`, стабильный `recordId` (`feature.id` → `properties.gid` → JSON свойств), `dataSourceName`, `series`, `rawName`, `rawValue`. Форматирование `name` не меняет ключ фильтра. Суммарный хвост «Другое» имеет `syntheticOther: true`; обычная запись с такой подписью сохраняет обработчик [[actions|Actions]].
+Перед группировкой каждая исходная запись содержит `rawName` и `eventData`: исходный `feature`, `index`, стабильный `recordId` (`feature.id` → `properties.gid` → JSON свойств), `dataSourceName`, `series`, `rawName`, `rawValue`. Форматирование `name` не меняет ключ фильтра. Суммарный хвост «Другое» имеет `syntheticOther: true`; обычная запись с такой подписью сохраняет обработчик [[actions|Actions]].
+
+---
+
+### getBubbleItems
+
+`(items: FilterItem[], source: ConfigRelatedDataSource, colors: string[]) => BubbleItem[]`
+
+Читает координаты и размер из `eventData.feature.properties`. Без `source.bubble` возвращает пустой массив. Сохраняет каждую подходящую строку и добавляет `xValue`, `yValue` и `sizeValue`. Точки с одним `rawName` получают один цвет. Пример источника см. в [[elements#Пузырьковая диаграмма|ElementChart]].
+
+```ts
+const points = getBubbleItems(items, source, ["#2563eb", "#d97706"]);
+```
+
+### getCalendarItems
+
+`(items: FilterItem[], colors?: string[]) => CalendarDay[]`
+
+Группирует записи по дню и суммирует конечные числа, включая числовые строки. Для ISO-строки берёт дату до времени без пересчёта часового пояса. Например, `2026-05-05T23:30:00-03:00` остаётся 5 мая. Для `Date` и числовой метки в миллисекундах берёт дату UTC. Некорректные даты пропускает.
+
+Возвращает непрерывный ряд дней от минимальной даты до максимальной. Дни без чисел получают `value: null`. Для остальных дней строит до пяти цветовых диапазонов. Максимум получает последний цвет, оставшиеся значения группируются по квантилям. Равные суммы попадают в один диапазон.
+
+```ts
+const days = getCalendarItems(items);
+```
+
+### getCalendarLegend
+
+`(days: CalendarDay[], language: string, emptyLabel: string) => PieChartDisplayedData`
+
+Первой возвращает запись для дней без данных. Затем перечисляет диапазоны по возрастанию нижней границы и форматирует числа для выбранного языка. Если границы равны, подпись содержит одно число.
+
+```ts
+const legend = getCalendarLegend(days, "ru", "Нет данных");
+```
+
+Эти три функции подключаются напрямую из соответствующих файлов в `utils/`. Через `utils/index.ts` они не экспортируются.
 
 ---
 
@@ -202,7 +240,7 @@ Resolves контейнер из реестра — через `getContainerComp
 
 `(options: ConfigOptions | undefined, seriesCount: number) => boolean`
 
-Включает общую модель категорий для `horizontalBar` и `line` с `lineStacked: true` при наличии хотя бы одной оси значений. Для обычных `line` и `bar` нужны две такие оси. Считаются записи конфигурации, даже если источник ещё загружается. Пример вызова приведён в [[hooks#useChartData|useChartData]].
+Включает общую модель категорий для `radar`, `horizontalBar` и `line` с `lineStacked: true` при наличии хотя бы одной оси значений. Для обычных `line` и `bar` нужны две такие оси. Считаются записи конфигурации, даже если источник ещё загружается. Пример вызова приведён в [[hooks#useChartData|useChartData]].
 
 ### buildChartSeriesModel
 

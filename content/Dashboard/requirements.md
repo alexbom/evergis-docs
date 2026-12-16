@@ -45,7 +45,7 @@ Internal-хуки `useEditControl`, `useRenderContainer`, `useRenderContainerIte
 
 ## @evergis/charts
 
-`BarChart`, `BarChartProps`, `BarChartColors`, `BarChartData`, `BarChartMarker`, `BarChartMarshalledGroup`, `BarChartMergedData`, `HorizontalBarChart`, `HorizontalBarChartProps`, `LineChart`, `LineChartData`, `LineChartProps`, `PieChart`, `PieChartData`, `barChartClassNames`, `horizontalBarChartClassNames`, `lineChartClassNames`
+`BarChart`, `BarChartProps`, `BarChartColors`, `BarChartData`, `BarChartMarker`, `BarChartMarshalledGroup`, `BarChartMergedData`, `HorizontalBarChart`, `HorizontalBarChartProps`, `LineChart`, `LineChartData`, `LineChartProps`, `PieChart`, `PieChartData`, `BubbleChart`, `BubbleChartProps`, `RadarChart`, `RadarChartProps`, `bubbleChartClassNames`, `radarChartclassNames`, `barChartClassNames`, `horizontalBarChartClassNames`, `lineChartClassNames`
 
 ## @evergis/color
 
@@ -76,6 +76,7 @@ Internal-хуки `useEditControl`, `useRenderContainer`, `useRenderContainerIte
 | `lodash` | `isEmpty`, `isEqual`, `isNil`, `reduce` |
 | `i18next` | `i18n["t"]` — переводы, namespace `dashboard` |
 | `styled-components` | Стилизация всех компонентов (`useTheme`, `ThemeProvider`) |
+| `react-dom` | `createPortal` выводит подсказки `radar`, `bubble` и `calendar` в `document.body` |
 | `react-markdown` | `ElementMarkdown` — рендеринг Markdown |
 | `rehype-raw`, `rehype-sanitize`, `remark-gfm` | Плагины для `react-markdown` |
 | `find-and` | Не нужен ни библиотеке, ни клиентскому Dashboard: узлы ищет [[utils#findDashboardNode\|findDashboardNode]], подменяет `replaceDashboardNode`. `replaceObject` фигурирует только в примере хоста для `onContainerChange` ([[setup#Сохранение изменений раскладки\|Подключение]]) |
@@ -87,7 +88,7 @@ Internal-хуки `useEditControl`, `useRenderContainer`, `useRenderContainerIte
 | `maplibre-gl` | Типы `CircleLayerSpecification`, `FillLayerSpecification`, `LineLayerSpecification` для `CustomFeatureSelect` |
 | `@xterm/xterm`, `@xterm/addon-fit` | `LogTerminal` — вывод лога Python-задачи в `TaskContainer` |
 | `geojson` | Типы `Geometry`, `FeatureCollection` — `SaveHookInput.changedGeometry` и значение фильтра `valueType: "features"` |
-| `date-fns` | Форматирование дат: таймлайн `ElementCamera` (`useCameraAttribute`), имя PDF-файла в `useExportPdf` |
+| `date-fns` | Проверка ISO-дат в [[utils#getCalendarItems\|getCalendarItems]], форматирование дат для таймлайна `ElementCamera` и имени PDF-файла в `useExportPdf` |
 | `uuid` | Клиентские id строк таблицы `StructuredDataContainer` и id уведомления об ошибке скачивания вложения ([[hooks\|`useAttachmentDownload`]]) |
 
 Браузерные API: `ResizeObserver` — [[hooks\|`useResizeBox`]] (измерение ячейки для `fill`-режима графика).

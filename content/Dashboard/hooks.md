@@ -284,11 +284,13 @@ return (
 | `type` | `WidgetType` |
 | `seriesMode` | `boolean?` — сохраняет порядок категорий из источника и отключает сворачивание хвоста в «Другое» |
 
-**Возвращает** `{ data, loading, relatedSeries }`. `data` имеет тип `ChartDataProps[]`, `loading` — `boolean`. `relatedSeries` содержит по одной записи `{ config, layerInfo, items }` на каждую ось значений в порядке `relatedDataSources`, включая пустые серии. При построении по атрибутам объекта этот массив пуст.
+**Возвращает** `{ data, loading, relatedSeries }`. `data` имеет тип `ChartDataProps[]`, `loading` — `boolean`. `relatedSeries` содержит записи `{ config, layerInfo, items }` в порядке `relatedDataSources`, включая пустые серии. При построении по атрибутам объекта этот массив пуст.
 
 `ChartDataProps`: `{ items, layerInfo, attributeName, attributeUnits, dataSourceName, color, axisSide }`
 
-Серии строятся только по осям значений (`isValueAxis`: `axis.type` равен `"y"` или не задан). `color` берётся через `resolveAxis(...).color`, `axisSide` — через `getAxisSide` (см. [[utils#isValueAxis · getAxisSide · isRightAxis · hasAxisConfig|утилиты осей]]). Сторона едет вместе с данными серии: серии без значений потом отсеиваются, и сопоставлять их с осями по индексу уже нельзя. У графика по атрибутам объекта (без `relatedDataSources`) `axisSide` всегда `"left"`.
+Для `bubble` и `calendar` хук берёт только `relatedDataSources[0]` независимо от `axis.type`. [[utils#getDataFromRelatedFeatures|getDataFromRelatedFeatures]] преобразует записи в точки или дни.
+
+Для остальных типов хук берёт все оси значений (`axis.type` равен `"y"` или не задан). У `radar` для режима серий достаточно одной такой оси. `color` берётся через `resolveAxis(...).color`, `axisSide` — через `getAxisSide` (см. [[utils#isValueAxis · getAxisSide · isRightAxis · hasAxisConfig|утилиты осей]]). Сторона едет вместе с данными серии: серии без значений потом отсеиваются, и сопоставлять их с осями по индексу уже нельзя. У графика по атрибутам объекта (без `relatedDataSources`) `axisSide` всегда `"left"`.
 
 Конфиг источника оси ищется через **useConfigDataSources** — поэтому график в модалке работает и с источником из `config.modals[].dataSources`.
 
@@ -1178,9 +1180,9 @@ const runtime = useWidgetActions(type);
 
 ### useChartActions (internal)
 
-**Назначение:** Один обработчик для сегмента графика и соответствующей записи легенды, с Actions либо прежней фильтрацией.
+**Назначение:** Запускает действие или применяет фильтр при клике по сегменту, пузырю, дню календаря или записи легенды категорий.
 
-**Параметры** — `type: WidgetType`, `chart: ConfigContainerChild`, `items: FilterItem[]`, `options?: ChartActionOptions`. С `surface: "category"` имя фильтра передаёт вызывающий хук через `options.filterName`. Для сегментов и записей легенды имя берётся из `relatedDataSources`.
+**Параметры** — `type: WidgetType`, `chart: ConfigContainerChild`, `items: FilterItem[]`, `options?: ChartActionOptions`. С `surface: "category"` имя фильтра передаёт вызывающий хук через `options.filterName`. В остальных случаях [[utils#getChartFilterName|getChartFilterName]] берёт имя фильтра первой оси значений. Для `bubble` и `calendar` указывайте `filterName` в первой записи и оставляйте `axis.type` пустым либо задайте `"y"`.
 
 **Возвращает** результат **useWidgetFilters** и поля `hasActions`, `clickable`, `onItemClick(item)`. Привязку задаёт `chart.actions ?? ChartActionsContext.actions`. Пустой массив у элемента отключает наследование. У `line` клики обрабатываются только с `surface: "category"`. Обработчик пропускает `syntheticOther`, передаёт исходное имя в фильтр и отображаемую подпись в `displayName` события.
 
@@ -1190,7 +1192,7 @@ const { clickable, onItemClick } = useChartActions(type, chart, items);
 
 ### useChartCategoryActions (internal)
 
-Обрабатывает клик по категории для `horizontalBar`, многосерийных `bar` и `line`, а также для `lineStacked`. Принимает `type: WidgetType`, `chart: ConfigContainerChild` и `model: ChartSeriesModel | null`. По индексу категории находит исходную запись для действия или фильтра. Правила выбора записи описаны в [[actions#Поверхности клика и совместимость|Actions]].
+Обрабатывает клик по категории для `radar`, `horizontalBar`, многосерийных `bar` и `line`, а также для `lineStacked`. Принимает `type: WidgetType`, `chart: ConfigContainerChild` и `model: ChartSeriesModel | null`. По индексу категории находит исходную запись для действия или фильтра. Правила выбора записи описаны в [[actions#Поверхности клика и совместимость|Actions]].
 
 Возвращает `clickable`, `onCategoryClick`, `hasAnyFilter` и `isFiltered`. Когда у категорий нет доступного действия или фильтра, `onCategoryClick` равен `undefined`.
 

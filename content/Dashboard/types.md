@@ -543,6 +543,18 @@ type MarkdownTypography = Partial<Record<MarkdownTypographyTag, MarkdownTagTypog
 
 ## Типы осей графика
 
+### ConfigBubble
+
+Для [[elements#Пузырьковая диаграмма|пузырьковой диаграммы]] задайте `bubble` в первой записи `options.relatedDataSources`. В общем типе `ConfigRelatedDataSource` поле опционально. Без него график не покажет точки. Категорию задаёт `attributeTitle`, площадь — `attributeName` той же записи.
+
+| Поле | Тип | Назначение |
+|---|---|---|
+| `xAttribute` | `string` | Поле с координатой X |
+| `yAttribute` | `string` | Поле с координатой Y |
+| `xTitle` | `string?` | Подпись X. По умолчанию берётся `xAttribute` |
+| `yTitle` | `string?` | Подпись Y. По умолчанию берётся `yAttribute` |
+| `sizeTitle` | `string?` | Название показателя площади в легенде и подсказке. По умолчанию берётся `attributeName` |
+
 ### ConfigAxis
 
 Настройки одной оси и привязанной к ней серии. Лежат в `ConfigRelatedDataSource.axis` — по одному объекту на источник.
@@ -741,7 +753,7 @@ type FileExtensions = `.${string}` | `.${string},${string}`;
 
 | Список | Тип | Значения | Что описывает |
 |---|---|---|---|
-| `CHART_TYPES` | `ChartType` | `bar`, `line`, `pie`, `stack`, `horizontalBar` | Тип диаграммы |
+| `CHART_TYPES` | `ChartType` | `bar`, `line`, `pie`, `stack`, `horizontalBar`, `radar`, `bubble`, `calendar` | Тип диаграммы |
 | `ALIGNMENTS` | `Alignment` | `left`, `center`, `right` | Выравнивание текста и блоков |
 | `TILE_ALIGNMENTS` | `TileAlignment` | `left`, `center`, `right`, `stretch` | Выравнивание плиток `DataSource` + `RoundedBackground`: `stretch` растягивает плитки строки на всю ширину |
 | `ALIGN_ITEMS` | `AlignItems` | `flex-start`, `center`, `flex-end`, `stretch`, `baseline` | CSS `align-items` детей контейнера |

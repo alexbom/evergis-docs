@@ -95,7 +95,7 @@ interface ConfigOptions
 | `primaryColor` | `string` | Основной акцентный цвет |
 | `defaultColor` | `string` | Цвет по умолчанию (PieChart-секторов и т.п.) |
 | `noBg` | `boolean` | Отключить фон |
-| `colors` | `string[]` | Массив цветов (Progress, multi-series Chart) |
+| `colors` | `string[]` | Палитра `Progress` и диаграмм. У `bubble` цвет обозначает категорию, у `calendar` — диапазон дневных сумм. Цвет серии `radar` задаёт `axis.color` |
 | `colorAttribute` | `string` | Имя атрибута, из которого брать цвет |
 | `statusColors` | `Record<RemoteTaskStatus, string>` | Цвета по статусам задачи |
 | `typography` | `MarkdownTypography` | Пер-тег типографика markdown-виджета: `{ h1..h6, p, li, code }` → `{ fontSize, lineHeight, fontWeight, marginTop, marginBottom }`. Отсутствующий тег или свойство — дефолт `MarkdownWrapper`. См. [[types#Типографика markdown\|Типографика markdown]] |
@@ -126,7 +126,7 @@ interface ConfigOptions
 |---|---|---|
 | `attributesDescription` | `ConfigAttributeDescription[]` | Схема структурированных данных [[containers#StructuredDataContainer\|StructuredDataContainer]]. С источником — переопределение его схемы (состав, `alias`, `stringFormat`, `isEditable`, раскладка и вид колонки `width`/`resizable`/`multiline`/`colorPicker`/`style`/`subType`, настройки загрузки вложений `parentResourceId`/`fileExtensions`, список значений колонки `variants`/`relatedDataSource`/`attributeValue`/`attributeAlias` и его контрол `control`, скрытое поле `hidden` и значение новой строки `defaultValue`; типы — от источника), без источника — единственная схема и обязательна |
 | `relatedDataSource` | `string` | ⚠️ entity-ref на `[[concepts#Источники данных\|ConfigDataSource]]` (см. `[[types#Branded types\|DataSourceName]]`) |
-| `relatedDataSources` | `ConfigRelatedDataSource[]` | Несколько источников для серий графика. Имя серии — `alias`, настройки её оси — вложенный `axis` ([[types#ConfigAxis\|`ConfigAxis`]]) |
+| `relatedDataSources` | `ConfigRelatedDataSource[]` | Источники графика. Для `bubble` и `calendar` используется только первая запись. Координаты пузырей задаёт её поле [[types#ConfigBubble\|bubble]]. Имя серии — `alias`, настройки её оси — вложенный `axis` ([[types#ConfigAxis\|`ConfigAxis`]]) |
 | `relatedAttributes` | `ConfigRelatedAttribute[]` | Атрибуты из связанных слоёв (join) |
 | `relatedResources` | `ConfigRelatedResource[]` | Связанные Python-ресурсы (TaskContainer) |
 | `responseFilters` | `Record<string, string>` | Маппинг `имя фильтра → имя свойства` первой записи ответа задачи; значение допускает `%field`. Контракт — [[containers#TaskContainer\|TaskContainer]] |
@@ -142,7 +142,7 @@ interface ConfigOptions
 
 | Поле | Тип | Описание |
 |---|---|---|
-| `chartType` | `"bar" \| "line" \| "pie" \| "stack" \| "horizontalBar"` | Тип диаграммы. `horizontalBar` строит горизонтальную стопку для каждой категории |
+| `chartType` | `"bar" \| "line" \| "pie" \| "stack" \| "horizontalBar" \| "radar" \| "bubble" \| "calendar"` | Тип диаграммы. Настройки источников и примеры см. в [[elements#ElementChart\|ElementChart]] |
 | `barLayout` | `"grouped" \| "stacked"` | Расположение серий вертикального `bar`. По умолчанию рядом, при `"stacked"` — стопкой |
 | `lineStacked` | `boolean` | Накопление серий и заливка областей для `line`. По умолчанию выключено |
 | `chartId` | `string` | В легенде указывает на `id` элемента диаграммы среди потомков текущего контейнера. Для слота `Chart` задайте `"chart"`. См. [[elements#ElementLegend\|ElementLegend]] |
@@ -264,7 +264,7 @@ interface ConfigOptions
 | `hideEmpty` | `boolean` | Скрывать пустые элементы |
 | `limit` | `number` | Лимит на количество элементов |
 
-**Используется в:** `ElementChart` (`shownItems` ограничивает легенду категорий, `otherItems` сворачивает хвост исходных данных в «Другое». В режиме серий сохраняются все категории и все записи легенды), `AttachmentContainer`, `ChartContainer` (`hideEmpty`), `DataSourceContainer` (`shownItems`, `otherItems`), `DataSourceProgressContainer` (`shownItems`, `otherItems`), `EditAttachmentContainer`, `FilterChild` (`shownItems` — у `checkbox`), `OneColumnContainer` (`hideEmpty`), `RoundedBackgroundContainer` (`hideEmpty`), `TwoColumnContainer` (`hideEmpty`), `ElementTable` (`sort`).
+**Используется в:** `ElementChart` (`shownItems` ограничивает легенду категорий, `otherItems` сворачивает хвост исходных данных в «Другое». В режиме серий, у `bubble` и `calendar` оба ограничения отключены), `AttachmentContainer`, `ChartContainer` (`hideEmpty`), `DataSourceContainer` (`shownItems`, `otherItems`), `DataSourceProgressContainer` (`shownItems`, `otherItems`), `EditAttachmentContainer`, `FilterChild` (`shownItems` — у `checkbox`), `OneColumnContainer` (`hideEmpty`), `RoundedBackgroundContainer` (`hideEmpty`), `TwoColumnContainer` (`hideEmpty`), `ElementTable` (`sort`).
 
 ---
 
