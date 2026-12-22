@@ -24,6 +24,8 @@ Internal-хуки `useEditControl`, `useRenderContainer`, `useRenderContainerIte
 Утилиты:
 `formatDataSourceCondition`, `applyTreeFilterToCondition`, `applyQueryFilters`, `fetchQueryDescription`, `getContainerComponent`, `isRootOwningContainer`, `getRenderElement`, `getFilterComponent`, `getDashboardHeader`, `getFeatureCardHeader`, `getDataSourceLayerInfo`, `mergeAttributeConfigurations`, `getWrapperSizeStyle`, `hasContainerBgImage`, `isTreeFilterValue`, `isFeaturesFilterValue`, `isFillSize`, `isFrSize`, `toCssSize`, `toRenderableValue`, `isVisibleContainer`, `checkEqualOrIncludes`, `createConfigPage`, `createConfigLayer`
 
+Для графиков с осями пакет экспортирует [[utils#resolveChartAxes|resolveChartAxes]] и [[utils#isAxesChartType|isAxesChartType]], типы `ResolvedAxis` и `ResolvedChartAxes`. Настройки осей описаны в [[types#ConfigChartAxisOptions|ConfigChartAxisOptions]], `ConfigSingleAxisOptions` и `ConfigAxisTitle`.
+
 Импорты клиентской части сверх перечисленных:
 `DashboardWrapper`, `DashboardPlaceholderWrap`, `DashboardPlaceholder`, `DashboardsProps`, `DashboardLayerPayload`, `SelectedFilters`, `DataSourcePromise`, `FetchedDataSource`, `ConfigFilter`, `ActionScopes`, `ConfigActionScope`, `ResolvedAction`, `GetLayerExtentQuery`, `getPagesFromConfig`, `getPagesFromProjectInfo`, `getLayerInfo`, `getDataSourceAutoSyncLayers`, `getMapViewDataSources`, `getModalsDataSources`, `selectUpdatingDataSources`, `collectActionSteps`, `getEventInvocations`, `validateDashboardActions`, `validateDashboardConditionalFormatting`
 

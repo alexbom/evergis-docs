@@ -429,9 +429,10 @@ interface BgImageLayerProps {
 | `elements/ElementCamera/types.ts` | `SmallPreviewProps` (`images`, `totalCount`, `currentIndex`), `CameraAttributeProps` |
 | `elements/ElementSlideshow/types.ts` | `DashboardSlideshowProps` — Pick от `ElementSlideshowProps` |
 | `src/contexts/FillContext/index.ts` | `FillContextValue` (`fill`, `fitHeight`) — контекст вписывания графика; `ChartContainer` кладёт в него `options.fill`, `Chart` читает через `useContext` (опции контейнера до элемента `chart` иначе не доходят) |
-| `src/contexts/ChartPlotContext/index.ts` | `ChartPlotInsets` (`left`, `right`, `width`) и `ChartPlotContextValue` (`reportPlotInsets`) — обратный канал: `Chart` после отрисовки d3 сообщает `ChartContainer`, где лежит поле графика, и тот выравнивает по нему подпись оси X и легенду |
-| `hooks/useChartAxisTitles.ts` | `ChartAxisTitle` (`title`, `color?`) — подпись оси одной стороны; `color` задан, только если на стороне одна серия |
-| `components/Chart/types.ts` | `ChartContainerProps` — размеры, состояние загрузки, стиль и события обёртки. `ChartViewProps` объединяет пропсы графика с результатами хуков раскладки и представления. `MultiBarModel` хранит данные столбцов, цвета и итоги по категориям |
+| `contexts/ChartPlotContext/index.ts` | `ChartPlotInsets` (`left`, `right`, `width`) и `ChartPlotContextValue` (`reportPlotInsets`). По этим размерам [[containers#ChartContainer\|ChartContainer]] выравнивает строку с подписью горизонтальной оси |
+| `hooks/useChartAxisTitles.ts` | `ChartAxisTitle` (`title`, `color?`) — подпись одной стороны. Цвет серии доступен у `line`, если на стороне одна серия |
+| `utils/resolveChartAxes.ts` | `ResolvedAxis` и `ResolvedChartAxes` — результат [[utils#resolveChartAxes\|resolveChartAxes]] с учётом типа диаграммы и настроек источников |
+| `components/Chart/types.ts` | `ChartContainerProps` — размеры, состояние загрузки, стиль и события обёртки. `ChartDimensionsProps` содержит опции, число категорий и элементов, результат [[hooks#useChartAxisTitles\|useChartAxisTitles]]. `ChartViewProps` объединяет пропсы графика с результатами хуков раскладки и представления. `MultiBarModel` хранит данные столбцов, цвета и итоги по категориям |
 | `components/ContainerBackground/types.ts` | `ContainerBackgroundProps` — `Pick<ContainerProps, "elementConfig" \| "renderElement">` |
 | `components/DataSourceError/types.ts` | `DataSourceErrorProps` — `name` плюс `Pick<WrapperRootProps, "id" \| "data-id" \| "data-templatename" \| "style">`: заглушка несёт идентификаторы корня контейнера |
 | `components/ContainerBackground/styled.ts` | `BgImageHostProps` (`$hasBgImage`, `$innerPadding`), слой `ContainerBackgroundLayer`, миксин `bgImageHostMixin` |
@@ -551,8 +552,8 @@ type MarkdownTypography = Partial<Record<MarkdownTypographyTag, MarkdownTagTypog
 |---|---|---|
 | `xAttribute` | `string` | Поле с координатой X |
 | `yAttribute` | `string` | Поле с координатой Y |
-| `xTitle` | `string?` | Подпись X. По умолчанию берётся `xAttribute` |
-| `yTitle` | `string?` | Подпись Y. По умолчанию берётся `yAttribute` |
+| `xTitle` | `string?` | Подпись X при отсутствии `axis.categories.title.text`. Без подписи имя `xAttribute` используется только в подсказке |
+| `yTitle` | `string?` | Подпись Y при отсутствии `axis.values.title.text`. Без подписи имя `yAttribute` используется только в подсказке |
 | `sizeTitle` | `string?` | Название показателя площади в легенде и подсказке. По умолчанию берётся `attributeName` |
 
 ### ConfigAxis
@@ -565,7 +566,7 @@ interface ConfigAxis {
   side?: "left" | "right";       // сторона шкалы, по умолчанию "left"
   color?: string;                // цвет линии, заливки и метки в легенде
   title?: string;                // подпись оси; цвет — color серии (одна на стороне) или нейтральный
-  hide?: boolean;                // скрыть ось целиком
+  hide?: boolean;                // скрытие шкалы серии при отсутствии общей настройки values.hide
 }
 ```
 
@@ -582,18 +583,35 @@ interface ConfigAxis {
 
 ### ConfigChartAxisOptions
 
-Общие настройки осей графика, `ElementChart.options.axis`:
+Поле `options.axis` элемента `chart` управляет двумя осями и сеткой. Для новых конфигов используйте следующие поля.
 
 ```ts
+type ConfigAxisAlign = "left" | "center" | "right";
+type ConfigAxisTitlePosition = "side" | "top";
+
+interface ConfigAxisTitle {
+  text?: string;
+  align?: ConfigAxisAlign;
+  position?: ConfigAxisTitlePosition;
+}
+
+interface ConfigSingleAxisOptions {
+  title?: ConfigAxisTitle;
+  hide?: boolean;
+}
+
 interface ConfigChartAxisOptions {
-  titlePosition?: "side" | "top";                          // общий режим подписей осей Y
-  x?: { title?: string; align?: "left" | "center" | "right" };  // подпись оси X
+  categories?: ConfigSingleAxisOptions;
+  values?: ConfigSingleAxisOptions;
+  grid?: boolean;
 }
 ```
 
-Типы-алиасы: `ConfigAxisType`, `ConfigAxisSide`, `ConfigAxisAlign`, `ConfigAxisTitlePosition`.
+`categories` описывает ось категорий, `values` — ось значений. У `horizontalBar` категории идут по вертикали. У `line`, `bar` и `bubble` они соответствуют оси X. Для горизонтальной подписи применяется `align`, для вертикальной — `position`. Поле `hide` скрывает шкалу, сохраняя подпись. Видимость сетки задаётся отдельно через `grid`.
 
-Подробности рендеринга — [[elements#ElementChart|ElementChart]] (подписи осей Y) и [[containers#ChartContainer|ChartContainer]] (подпись оси X и легенда).
+В полном типе сохранены устаревшие поля `x?: { title?: string; align?: ConfigAxisAlign }` и `titlePosition?: ConfigAxisTitlePosition`. Порядок чтения старых настроек описан в [[utils#resolveChartAxes|resolveChartAxes]]. Параметры отдельных серий по-прежнему хранятся в **ConfigAxis**.
+
+Примеры см. в [[elements#Настройка осей и сетки|ElementChart]]. Размещение подписи оси X и легенды описано в [[containers#ChartContainer|ChartContainer]].
 
 ---
 

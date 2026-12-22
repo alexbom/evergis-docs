@@ -58,7 +58,7 @@ interface ConfigOptions
 | `autoHeight` | `boolean` | Сетка растёт под содержимое: `height` становится минимумом (`min-height`), треки — `minmax(auto, Nfr)`, внутренний скролл трека снимается. Читается у **каждого** узла (сетка, `GridRow`, вложенная сетка) и вверх не поднимается. См. [[containers#Рост под содержимое (autoHeight)\|Рост под содержимое]] |
 | `fixedHeight` | `boolean` | Высотой сетки распоряжается внешняя раскладка: у корневой строки не рендерится ручка нижней границы, и высоту нельзя утянуть мышью. Нужен сеткам, растянутым на бокс панели фиксированного экрана или дока. Читается только у **корневого** узла сетки в `editMode`; у вложенных ручки высоты нет и так |
 | `twoColumns` | `boolean` | Двухколоночная раскладка (Chart-легенда / fallback ChartContainer) |
-| `legendInline` | `boolean` | `ChartContainer`: легенда в одной строке справа от подписи оси X. Игнорируется при `twoColumns`, без подписи оси X и у нелинейных графиков |
+| `legendInline` | `boolean` | В [[containers#ChartContainer\|ChartContainer]] ставит легенду справа от подписи горизонтальной оси. Требует заданной подписи и выключенного `twoColumns` |
 | `fill` | `boolean` | Вписать график `ChartContainer` в контейнер: по ширине всегда, по высоте — при заданной `height` (аналог `object-fit: contain`) |
 | `align` | `"left" \| "center" \| "right" \| "stretch"` | Выравнивание текста/блоков; для плиток (`DataSource` + `RoundedBackground`) — положение плиток в ряду/столбце. У `ChartContainer` с легендой сбоку (`twoColumns`) — положение пары «график + легенда» в строке (по умолчанию `center`); `stretch` растягивает слот графика на свободное место, см. [[containers#ChartContainer\|ChartContainer]] |
 | `columns` | `number` | Число плиток в строке ряда плиточного контейнера (включает grid-режим) |
@@ -147,7 +147,7 @@ interface ConfigOptions
 | `lineStacked` | `boolean` | Накопление серий и заливка областей для `line`. По умолчанию выключено |
 | `chartId` | `string` | В легенде указывает на `id` элемента диаграммы среди потомков текущего контейнера. Для слота `Chart` задайте `"chart"`. См. [[elements#ElementLegend\|ElementLegend]] |
 | `markers` | `BarChartMarker[] \| string` | Маркеры на BarChart |
-| `showLabels` | `boolean` | Показывать подписи столбцов |
+| `showLabels` | `boolean` | У `bar` показывает шкалу значений, если не задано `axis.values.hide`. По умолчанию шкала скрыта |
 | `showMarkers` | `number` | Сколько маркеров показать |
 | `showTotal` | `boolean` | Показывать итог. У `horizontalBar` управляет видимостью суммы справа от строки |
 | `totalWord` | `string` | Слово для итога (например, «Всего») |
@@ -155,7 +155,7 @@ interface ConfigOptions
 | `dotSnapping` | `boolean` | Привязка к ближайшей точке обычной линии. При нескольких сериях или `lineStacked: true` с осью значений привязка к категории X включена всегда |
 | `drawMinMax` | `boolean` | Рисовать min/max-маркеры |
 | `angle` | `number` | Угол поворота подписей оси (BarChart) |
-| `axis` | `ConfigChartAxisOptions` | Оси линейного графика: `titlePosition` (`"side"` \| `"top"` — общий режим подписей осей Y) и `x` (`title`, `align` — подпись оси X). Настройки конкретной оси — в `relatedDataSources[].axis`. Работает только у `line`: подписи осей Y рисует элемент `chart`, строку подписи оси X — `ChartContainer`; у других типов `axis` игнорируется |
+| `axis` | [[types#ConfigChartAxisOptions\|ConfigChartAxisOptions]] | Подписи и видимость шкал категорий (`categories`) и значений (`values`), общая сетка (`grid`). Поддерживается у `line`, `bar`, `horizontalBar` и `bubble`. Примеры см. в [[elements#Настройка осей и сетки\|ElementChart]] |
 
 **Используется в:** `ElementChart`, `ElementLegend`, `DataSourceProgressContainer`, `FilterChild` (`markers`, `drawMinMax` — у `barChart`).
 

@@ -246,16 +246,35 @@ return (
 
 ## useChartAxisTitles
 
-**Назначение:** Подписи осей линейного графика и место, которое они занимают вокруг тела графика. Размеры возвращаются числами: тело получает пиксельную геометрию d3, а в fill-режиме доступную ячейку надо поделить между телом и подписями.
+Хук подготавливает подписи, видимость шкал и сетку для `line`, `bar`, `horizontalBar` и `bubble`. Настройки осей вычисляет [[utils#resolveChartAxes|resolveChartAxes]].
 
-**Параметры:**
-| Параметр | Тип | Описание |
+| Поле аргумента | Тип | Назначение |
 |---|---|---|
-| `options` | `ConfigOptions` | Опции элемента `chart` (читается `options.axis.titlePosition`) |
-| `axes` | `ConfigRelatedDataSource[]` | Оси значений графика |
-| `isLineChart` | `boolean` | Подписи осей работают только у линейного графика |
+| `options` | `ConfigOptions?` | Опции элемента `chart`. Тип графика определяется по `options.chartType` |
+| `axes` | `ConfigRelatedDataSource[]` | Отображаемые серии значений. При `lineStacked: true` все серии относятся к левой стороне |
+| `relatedAttributes` | `ConfigRelatedDataSource[]?` | Все источники, включая параметры `bubble`. По умолчанию `[]` |
+| `isLineChart` | `boolean?` | Остался в типе аргумента. Хук не читает этот флаг |
 
-**Возвращает:** `{ axisTitles, hasTopTitles, hasSideTitles, axisTitlesHeight, hideLeftAxis, hideRightAxis }`. `axisTitles` — `{ left, right }` с `ChartAxisTitle` (`{ title, color? }`): `color` задан, только если на стороне одна серия. Ширину вертикальных подписей хук не считает — она зависит от числа строк текста, и компонент `Chart` измеряет тело между ними.
+**Результат**
+
+| Поля | Назначение |
+|---|---|
+| `resolvedAxes` | Оси категорий и значений с учётом ориентации графика |
+| `axisTitles.left`, `axisTitles.right` | Подписи вертикальных осей в формате `{ title, color? }`. Правая используется только у `line`. Если на стороне одна серия `line`, подпись может получить её цвет |
+| `hasTopTitles`, `hasSideTitles`, `axisTitlesHeight` | Размещение подписей и высота верхней строки в пикселях. Без верхней строки высота равна нулю |
+| `hideHorizontalAxis`, `hideVerticalAxis` | Видимость шкал X и Y после учёта ориентации. Значение `true` скрывает шкалу |
+| `hideLeftAxis`, `hideRightAxis` | У `line` явно заданное `axis.values.hide` применяется к обеим сторонам. Иначе сторона скрыта, если у неё нет серий или все они скрывают шкалу |
+| `showGrid` | Показывать сетку независимо от видимости шкал |
+
+У `line` слева используется текст вертикальной оси из `resolvedAxes`. При его отсутствии хук берёт первую заполненную подпись левой серии. Справа всегда используется первая заполненная подпись правой серии.
+
+```ts
+const { axisTitles, hideHorizontalAxis, showGrid } = useChartAxisTitles({
+  options,
+  axes: displayAxes,
+  relatedAttributes
+});
+```
 
 ---
 

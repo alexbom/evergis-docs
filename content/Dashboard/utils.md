@@ -93,6 +93,53 @@ const buttonConfig = getButtonSlot(elementConfig?.children, "button");
 
 ---
 
+### resolveChartAxes
+
+Сводит [[types#ConfigChartAxisOptions|настройки графика]] и параметры источников в `ResolvedChartAxes`. Результат используют [[hooks#useChartAxisTitles|useChartAxisTitles]] и [[containers#ChartContainer|ChartContainer]], чтобы выбрать подписи и шкалы для текущей ориентации диаграммы.
+
+| Поле аргумента | Тип | Назначение |
+|---|---|---|
+| `options` | `ConfigOptions?` | Опции элемента `chart` |
+| `axes` | `ConfigRelatedDataSource[]` | Оси значений из **getChartAxes**. Если источников нет, передайте `[]` |
+| `relatedAttributes` | `ConfigRelatedDataSource[]?` | Полный список источников. У `bubble` первая запись содержит прежние подписи координат. По умолчанию `[]` |
+
+**Результат.** `categories` и `values` содержат по одному `ResolvedAxis` с флагом `hide` и необязательной подписью `title` (`text`, `align`, `position`). `horizontal` и `vertical` указывают на эти же оси в порядке X и Y. У `horizontalBar` горизонтальной становится `values`. Поле `verticalTitlePosition` задаёт размещение вертикальной подписи, `grid` — видимость сетки. Флаг `hasAxes` вычисляет **isAxesChartType**.
+
+```ts
+const resolved = resolveChartAxes({
+  options: chartElement.options,
+  axes: getChartAxes(chartElement) ?? [],
+  relatedAttributes: chartElement.options?.relatedDataSources
+});
+
+const horizontalTitle = resolved.horizontal.title?.text;
+```
+
+**Совместимость с сохранёнными конфигами**
+
+| Настройка | Если новое поле пропущено |
+|---|---|
+| `line`, `categories.title.text` и `align` | Текст и выравнивание читаются из `axis.x.title` и `axis.x.align` по отдельности |
+| `line`, `values.title.text` | Первая заполненная подпись левой серии из `relatedDataSources[].axis.title`. Правую подпись выбирает [[hooks#useChartAxisTitles\|useChartAxisTitles]] |
+| `bubble`, `categories.title.text` и `values.title.text` | Используются `bubble.xTitle` и `bubble.yTitle` первой записи. Имена колонок на осях не выводятся |
+| `values.title.position` | Сначала `axis.titlePosition`, затем `"top"` у `bubble` или `"side"` у остальных. Для вертикальной оси категорий у `horizontalBar` действует `categories.title.position` с умолчанием `"side"` |
+| `values.hide` | У `bar` берётся `!options?.showLabels`. У `line` общий флаг истинен при наличии серий, если все они скрывают шкалу. Для сторон графика хук вычисляет отдельные флаги. У `horizontalBar` и `bubble` шкала видна |
+| `grid` | У `bubble` включена, у обоих видов столбцов выключена. У `line` зависит от `axis.hide` серий, см. [[elements#Оси линейного графика\|правила для двух шкал]] |
+
+При явном `title.text: ""` утилита возвращает ось без подписи. Для `line` при отрисовке хук дополнительно проверяет подписи серий. Чтобы полностью убрать подпись слева, очистите также `axis.title` у левых серий.
+
+### isAxesChartType
+
+`(chartType?: ChartType) => boolean`
+
+Возвращает `true` для `"line"`, `"bar"`, `"horizontalBar"`, `"bubble"` и `undefined` (по умолчанию рисуются столбцы). Для `"pie"`, `"stack"`, `"radar"` и `"calendar"` возвращает `false`.
+
+```ts
+const hasAxes = isAxesChartType(chartElement.options?.chartType);
+```
+
+---
+
 ### resolveAxis
 
 `(source?: Partial<ConfigRelatedDataSource>) => ConfigAxis`
@@ -101,7 +148,7 @@ const buttonConfig = getButtonSlot(elementConfig?.children, "button");
 
 В dev-сборке каждый источник со старой формой один раз пишет предупреждение в консоль: без такого маркера момент «легаси закончилось» не наступает и временный слой становится постоянным.
 
-Через `resolveAxis` ходят **все** чтения оси — и хелперы ниже, и прямые чтения цвета, подписи и `hide`.
+**resolveAxis** читает параметры отдельного источника. Общие настройки элемента `chart` обрабатывает **resolveChartAxes**.
 
 ---
 
