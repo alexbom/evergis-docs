@@ -653,6 +653,23 @@ interface ConfigCapabilities {
 }
 ```
 
+`ConfigPublicCapabilities` — поле `ConfigContainer.publicCapabilities` корня конфигурации дашборда. Отключает функции в публичном (неавторизованном) режиме; для не заданных ключей в качестве fallback используется `capabilities`. Скрывает только `false`.
+
+```ts
+interface ConfigPublicCapabilities
+  extends Pick<
+    ConfigCapabilities,
+    "pagination" | "layersList" | "dataSourcesList" | "layerMenu" | "projectMenu" | "selectionMenu"
+  > {
+  basemap?: boolean;                        // выбор базовой карты
+  zoom?: boolean;                           // масштаб
+  legend?: boolean;                         // легенда и кнопка её переключения
+  featureCard?: boolean;                    // карточка объекта
+  language?: boolean;                       // переключатель языка в бургер-меню
+  dataSourceMenu?: Record<string, boolean>; // openStats, showTable
+}
+```
+
 Секции меню типизированы как `Record<string, boolean>`: имена пунктов — enum'ы хоста (client-new), пакет их не перечисляет. Допустимые имена проверяет валидатор конфига client-new.
 
 `ConfigFeatureCardCapabilities` — та же секция в корне `cardConfiguration` слоя (карточка объекта). Поле `ConfigContainer.capabilities` типизировано пересечением `ConfigCapabilities & ConfigFeatureCardCapabilities`: корень дашборда и корень карточки — оба `ConfigContainer`. Назначение ключей — в [[concepts#Карточка объекта|Основных понятиях]].

@@ -131,7 +131,26 @@
 
 **Списки панели проекта.** Скрытая секция не участвует в автораскрытии: при загрузке раскрывается первая непустая из видимых (`usePanelSections`). Подсказка «Добавьте слои» появляется, когда секция «Слои» не скрыта, слоёв нет, а видимых источников и инструментов тоже нет. Скрыты все секции или пусты видимые при `layersList: false` — в панели остаётся только шапка. Скрытый список слоёв остаётся смонтированным (`display: none`): `LayerItem` держит подписку `useLayerSync` на серверные обновления слоя, без неё карта перестала бы их получать. Добавление слоёв через меню проекта эти опции не отключают — для этого `projectMenu`.
 
-Реализация. В `@evergis/react` шапка читает `config.capabilities.pagination` (через `useWidgetConfig`) и отдаёт флаг `isPaginationVisible` из `useDashboardHeader`. Client-new читает секцию из проекта в redux хуком `useProjectCapabilities` (`hooks/project/`): меню выборки живёт вне контекста дашборда. Фильтр пунктов — `filterMenuOptions` / `isMenuItemEnabled` (`utils/capabilities.ts`). Валидатор `validateDashboardConfig` (проверка `checkCapabilities` в `validateCapabilities.ts`) ловит неизвестные ключи и имена пунктов, а также небулевы значения — ошибку `invalid-capabilities`: опечатка (`"Isochrone"` вместо `"Zones"`, строка `"false"`) рантайм не ломает, но ничего не отключает. Списки допустимых имён (`CAPABILITY_MENU_ITEMS` в `Dashboard/utils/constants.ts`) строятся из самих enum'ов.
+Реализация. В `@evergis/react` шапка читает `config.capabilities.pagination` (в публичном режиме — `config.publicCapabilities.pagination`, через `useWidgetConfig` и `isPublic` из `GlobalContext`) и отдаёт флаг `isPaginationVisible` из `useDashboardHeader`. Client-new читает секцию из проекта в redux хуком `useProjectCapabilities` (`hooks/project/`): меню выборки живёт вне контекста дашборда. Фильтр пунктов — `filterMenuOptions` / `isMenuItemEnabled` (`utils/capabilities.ts`). Валидатор `validateDashboardConfig` (проверка `checkCapabilities` в `validateCapabilities.ts`) ловит неизвестные ключи и имена пунктов, а также небулевы значения — ошибку `invalid-capabilities`: опечатка (`"Isochrone"` вместо `"Zones"`, строка `"false"`) рантайм не ломает, но ничего не отключает. Списки допустимых имён (`CAPABILITY_MENU_ITEMS` и `PUBLIC_CAPABILITY_MENU_ITEMS` в `Dashboard/utils/constants.ts`) строятся из самих enum'ов.
+
+### Публичный режим — `publicCapabilities`
+
+Секция `publicCapabilities` в **корне** конфигурации дашборда (рядом с `capabilities`) отключает функции в публичном (неавторизованном) режиме просмотра карты. Если ключ не задан в `publicCapabilities`, в качестве fallback используется значение из обычной секции `capabilities` (в рамках фиксированного списка публичных функций). Скрывает только `false`. Тип — `ConfigPublicCapabilities` (`ConfigContainer.publicCapabilities`, см. [[types#Тип capabilities|Типы]]).
+
+| Ключ | Что скрывает в публичном режиме |
+|---|---|
+| `pagination` | Список страниц и стрелки листания в шапке дашборда (редактирование и удаление страниц всегда скрыты) |
+| `layersList` | Секцию «Слои» в панели проекта |
+| `dataSourcesList` | Секцию «Источники данных» в панели проекта |
+| `basemap` | Контрол выбора базовой карты |
+| `zoom` | Контрол масштаба карты |
+| `legend` | Кнопку переключения легенды и саму легенду |
+| `featureCard` | Карточку объекта и выделение по клику |
+| `language` | Переключатель языка в бургер-меню |
+| `projectMenu` | Пункты бургер-меню: `Print` (экспорт картинки), `FullAccess` (переход к регистрации) |
+| `layerMenu` | Пункты меню слоя: `ZoomTo`, `ShowTable`, `OpenStats`, `LayerSettings` (read-only) |
+| `dataSourceMenu` | Пункты меню источника данных: `openStats`, `showTable` |
+| `selectionMenu` | Способы геометрической выборки: `Dynamic`, `Point`, `Line`, `Polygon`, `Zones`, `Route` |
 
 ### Карточка объекта
 
@@ -416,7 +435,7 @@ interface SelectedFilter {
 
 `%user` — логин вошедшего пользователя. Значение приходит из [[setup|GlobalContext]] (`userName`); имя `user` зарезервировано целиком, одноимённый фильтр конфига перехватывается.
 
-Анонимному посетителю значение не известно: хост не передаёт `userName` для публичного аккаунта портала (`public_user` — он общий на всех анонимов). Тогда `%user` — пустое значение (`null`), и сравнение с ним ложно: `{user_name} == %user` у анонима не выполнится, даже если автор не заполнен.
+Анонимному посетителю значение не известно: хост не передаёт `userName` для публичного аккаунта портала (`public` — он общий на всех анонимов). Тогда `%user` — пустое значение (`null`), и сравнение с ним ложно: `{user_name} == %user` у анонима не выполнится, даже если автор не заполнен.
 
 Работает в строках конфига — [[conditional-formatting|условиях]], тексте элементов, Actions. В запросы источников данных (`condition`, `parameters`) и слоёв карты не подставляется.
 

@@ -48,7 +48,7 @@ Shared-компоненты в `headers/components/`:
 |---|---|---|
 | `url` | `string` | Адрес, который открывается в новой вкладке по клику на логотип. Не задан — клик ничего не делает. Саму картинку логотипа задаёт слот `icon` |
 
-Остальные данные (image, icon, tooltip, themeName) приходят из `useDashboardHeader`, который читает `projectInfo.content.dashboardConfiguration.header.options` напрямую и нормализует.
+[[hooks|Хук]] `useDashboardHeader` получает шапку через `useConditionalHeader`. Значения `image` и `icon` берутся из дочерних узлов с соответствующими `id`, а `themeName` — из `GlobalContext`. Для скрытого по условию `image` хук возвращает `null`.
 
 **Дочерние элементы (по `id`):**
 
@@ -60,7 +60,7 @@ Shared-компоненты в `headers/components/`:
 
 Слот `description` эта шапка **не рендерит** — он есть только у `FeatureCard*`-шапок.
 
-**Фон шапки:** заданное `image` кадрируется по `cover` (пропорции фотографии сохраняются), а дефолтный градиент `header-gradient.png` растягивается на всю шапку (`background-size: 100% 100%`). Картинка нарисована ровно под ширину панели (360×134), и без растяжения на шапке пошире она легла бы пятном по центру.
+**Фон шапки:** перед подстановкой `image` в CSS `url()` компонент кодирует двойные кавычки, обратную косую черту и символы переноса строки или страницы. Изображение кадрируется по `cover` (пропорции фотографии сохраняются), а дефолтный градиент `header-gradient.png` растягивается на всю шапку (`background-size: 100% 100%`). Картинка нарисована ровно под ширину панели (360×134), и без растяжения на шапке пошире она легла бы пятном по центру.
 
 **Структура:**
 ```
@@ -70,7 +70,7 @@ DefaultHeaderContainer (image, isDark)
   └── PageTitleContainer: [Tooltip(PageTitle onClick=toggleLayersVisibility), ProjectPagesMenu, Pagination]
 ```
 
-**Пагинация:** `capabilities.pagination: false` в корне конфига (`isPaginationVisible` из `useDashboardHeader`) скрывает `ProjectPagesMenu` и `Pagination` — см. [[concepts#Отключение функций проекта — `capabilities`|capabilities]].
+**Пагинация.** `useDashboardHeader` проверяет `capabilities.pagination`. В публичном режиме приоритет имеет `publicCapabilities.pagination`, если оно задано. Значение `false` скрывает `ProjectPagesMenu` и `Pagination`. См. [[concepts#Отключение функций проекта — `capabilities`|настройки доступа]].
 
 ```tsx
 // HeaderTemplate.Default в контексте WidgetType.Dashboard

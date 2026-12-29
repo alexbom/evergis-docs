@@ -37,7 +37,7 @@ Internal-хуки `useEditControl`, `useRenderContainer`, `useRenderContainerIte
 
 Контролы и ввод: `AutoComplete`, `Checkbox`, `ColorPicker`, `DatePicker`, `Dropdown`, `DropdownField`, `Input`, `NumberInput`, `NumberSlider`, `NumberRangeSlider`, `Radio`, `RadioGroup`, `RangeNumberInput`, `Slider`, `SliderHandleShape`, `SliderTrackView`, `Switch`, `Textarea`, `TreeDropdown`, `TreeId`, `TreeItemProps`, `MultiSelectContainer`, `ComplexOptionText`, `PartialLoadData`, `useAsyncAutocomplete`.
 
-Кнопки и действия: `ActionsGroup`, `FlatButton`, `IconButton`, `IIconButtonProps`, `IconButtonVariant`, `IconButtonSize`, `IconButtonShape`, `IconButtonButton`, `IconButtonInnerChild`, `IconToggle`, `IconToggleButton`, `RaisedButton`, `Menu`, `Popover`, `Popup`.
+Кнопки и действия: `ActionsGroup`, `ControlsGroup`, `resolveControlsGroupOptions`, `FlatButton`, `IconButton`, `IIconButtonProps`, `IconButtonVariant`, `IconButtonSize`, `IconButtonShape`, `IconButtonButton`, `IconButtonInnerChild`, `IconToggle`, `IconToggleButton`, `RaisedButton`, `Menu`, `Popover`, `Popup`.
 
 Раскладка и типографика: `Blank`, `Chip`, `Description`, `Divider`, `DropdownOptionIcon`, `Flex`, `FlexSpan`, `H2`, `Icon`, `IconTypesKeys`, `LegendToggler`, `Placeholder`, `Tooltip`, `Dialog`, `DialogActions`, `DialogContent`, `DialogTitle`.
 

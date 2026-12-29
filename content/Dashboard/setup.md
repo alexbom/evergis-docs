@@ -213,6 +213,7 @@ import { replaceObject } from "find-and";
 | `projectName` | `string` | Системное имя открытого проекта — плейсхолдеры `%project` и `%project.name` |
 | `projectAlias` | `string` | Алиас открытого проекта — плейсхолдер `%project.alias`, при пустом значении используется `projectName` |
 | `userName` | `string` | Логин вошедшего пользователя — плейсхолдер `%user`. Анонимному посетителю (публичный аккаунт) не передаётся |
+| `isPublic` | `boolean` | Необязательный признак публичного режима. При `true` шапка учитывает `publicCapabilities.pagination` |
 | `themeName` | `ThemeName` | Тема (`Dark` / `Light`) |
 | `api` | `Api` | Экземпляр API-клиента (`@evergis/api`) |
 | `onCreateFeature` | `FeatureCreationHandler` | Необязательный обработчик запуска создания: `(options: FeatureCreationOptions) => void \| FeatureCreationSession \| Promise<void \| FeatureCreationSession>`. Подключает рисование и карточку приложения; сессия сообщает исход создания (см. [[#Подключение создания объектов]]) |
@@ -272,7 +273,8 @@ import { replaceObject } from "find-and";
 | `ewktGeometry` | `useEwktGeometry()` (`src/hooks/map`) | EWKT нарисованного выделения с буфером |
 | `ewktExtent`, `zoomLevel` | `useMapView()` (`src/hooks/map`) | Снимок вида карты по событию `idle`; `getMapView` (`src/evergis/map`) клампит bounds по границам меркатора и конвертирует через `geometryToEwkt` |
 | `projectName`, `projectAlias` | селектор `getProjectInfo` (слайс `project`) | `name` и `alias` открытого проекта |
-| `userName` | `useSignedInUserName()` (`src/hooks/user`) | Логин из слайса `user`; для `public_user` (в `username` или в ролях) — `undefined` |
+| `userName` | `useSignedInUserName()` (`src/hooks/user`) | Логин из слайса `user`. Если логин пуст или равен `public`, хук возвращает `undefined` |
+| `isPublic` | `useIsPublic()` (`src/hooks/user`) | `true`, если `isAuth` ложен или `username === "public"` |
 | `notification` | слайс `notifications` | `add` / `update` / `close` диспатчат `addNotification` / `updateNotification` / `closeNotification` |
 | `onCreateFeature` | `useFeatureCreationHost()` (`src/hooks/map`) | Обработчик хоста создания объекта; вторым полем хук отдаёт `reportFeatureCreated` для `FeatureCreationReportContext` |
 
@@ -332,7 +334,7 @@ import { replaceObject } from "find-and";
 | `validateFilterScale` | Дети `Filters` с типом `rangeNumber`/`number`: значения `handleShape`/`trackView`/`view` из допустимых, `segmentStep` — положительное число (иначе предупреждение — рантайм молча берёт умолчание), `presets` — массив чисел (иначе ошибка). Опции без своего режима: `segmentStep` без `trackView: "segments"`; вид шкалы там, где шкалы нет (`rangeNumber` с `compact` без `sliderOnHover`, `number` вне `slider`/`inputSlider`); `sliderOnHover` у `rangeNumber` без `compact`, у `number` вне `inputSlider`; `presets` вне `number` с `inputSlider`; `compact` у `number` | `invalid-filter-option`, `orphan-option` |
 | `validateModalDataSources` | Источник модалки с именем, которое уже есть у страницы или корня: его перекрывает чужой, ленивой загрузки нет | `modal-datasource-shadowed` |
 | `validateModalHeader` | `options.header.bgPosition` без слота `bgImage` у модалки | `orphan-option` |
-| `validateCapabilities` | Секция `capabilities` корня: опечатка в имени или строка `"false"` ничего не отключают (см. [[concepts#Отключение функций проекта — `capabilities`\|capabilities]]). Для дашборда валидатор принимает и `groupMenu`. Имена `AddGroup`, `Rename`, `Ungroup`, `Remove` берутся из `GroupMenu`. Набор ключей зависит от цели `validateDashboardConfig(config, target)`: `"dashboard"` (по умолчанию) или `"featureCard"` | `invalid-capabilities` |
+| `validateCapabilities` | Секции `capabilities` и `publicCapabilities` корня: опечатка в имени или строка `"false"` ничего не отключают (см. [[concepts#Отключение функций проекта — `capabilities`\|capabilities]]). Для дашборда валидатор принимает `groupMenu` в `capabilities` (имена `AddGroup`, `Rename`, `Ungroup`, `Remove` из `GroupMenu`) и секцию `publicCapabilities` (только допустимые публичные флаги и пункты меню). Набор ключей зависит от цели `validateDashboardConfig(config, target)`: `"dashboard"` (по умолчанию) или `"featureCard"` | `invalid-capabilities` |
 | `validateNotifications` | Значение `notifications` у корня, слоёв и источников: нераспознанное работает как `"all"` | `invalid-notifications` |
 | `validateActions` | Адаптер [[utils#validateDashboardActions\|validateDashboardActions]] | `invalid-action` |
 | `validateConditionalFormatting` | Адаптер `validateDashboardConditionalFormatting`, описан выше | `invalid-conditional-formatting` |

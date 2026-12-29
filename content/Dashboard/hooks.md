@@ -447,7 +447,7 @@ return (
 | `url` | `string` |
 | `tooltip` | `ReactNode` |
 | `themeName` | `ThemeName` |
-| `isPaginationVisible` | `boolean` — `false`, когда `capabilities.pagination: false` в корне конфига: шапка скрывает список страниц и стрелки |
+| `isPaginationVisible` | `boolean` — в публичном режиме берётся `publicCapabilities.pagination ?? capabilities.pagination`, в остальных случаях — `capabilities.pagination`. Только `false` скрывает список страниц и стрелки |
 | `onClickLogo` | `VoidFunction` |
 
 ```ts
@@ -783,11 +783,11 @@ const layer = getConfigLayer("myLayer");
 
 ## useGlobalContext
 
-**Назначение:** Доступ к `GlobalContext` (api, t, ewktGeometry, ewktExtent, zoomLevel, themeName, language, projectName, projectAlias, userName, notification).
+**Назначение:** Доступ к `GlobalContext` (api, t, ewktGeometry, ewktExtent, zoomLevel, themeName, language, projectName, projectAlias, userName, isPublic, notification).
 
 **Параметры:** нет
 
-**Возвращает:** `{ t, language, themeName, api, ewktGeometry, ewktExtent, zoomLevel, projectName, projectAlias, userName, notification }` — поля `GlobalContext`, `t` всегда определён. `userName` — логин для подстановки `%user` (у анонима `undefined`)
+**Возвращает:** `{ t, language, themeName, api, ewktGeometry, ewktExtent, zoomLevel, projectName, projectAlias, userName, isPublic, notification }` — поля `GlobalContext`, `t` всегда определён. `isPublic` указывает на публичный режим просмотра и используется в **useDashboardHeader**. `userName` — логин для подстановки `%user` (у анонима `undefined`)
 
 Если хост не передал свой `t` (так в Storybook), хук отдаёт запасной переводчик: он возвращает `defaultValue` (или ключ) и сам подставляет переменные `{{name}}` из опций вызова (`interpolateTranslation`), как это сделал бы i18next.
 
